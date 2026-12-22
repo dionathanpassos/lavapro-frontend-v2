@@ -1,0 +1,15 @@
+:root {
+  --color-canvas: #f3f2ee;
+  --color-surface: #ffffff;
+  --color-sidebar: #1b2429;
+  --color-sidebar-active: #28343a;
+  --color-primary: #b4520f;
+  --color-accent: #e8742c;
+  --color-text: #1b2b33;
+  --color-heading: #14323d;
+  --color-muted: #5f7077;
+  --color-border: #dedcd5;
+  --color-success: #16734a;
+  --color-danger: #b42318;
+  --overlay: rgb(27 36 41 / 0.55);
+}

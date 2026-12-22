@@ -1,0 +1,14 @@
+@import "./tokens.css";
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+@layer base {
+  :focus-visible {
+    @apply outline outline-2 outline-offset-4 outline-primary;
+  }
+}
+@layer components {
+  .action {
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-control bg-primary px-5 text-sm font-bold text-surface transition-colors hover:bg-heading;
+  }
+}
