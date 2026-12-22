@@ -1,361 +1,540 @@
-import {
-  ArrowRight,
-  ArrowUp,
-  Armchair,
-  ChevronDown,
-  Droplets,
-  KeyRound,
-  RectangleHorizontal,
-} from "lucide-react";
+import { useState } from "react";
+import { ArrowRight, Check, Menu, Minus, Plus, X } from "lucide-react";
 import { Link } from "react-router-dom";
+import {
+  dashboardHighlights,
+  faqItems,
+  features,
+  footerLinks,
+  navLinks,
+  panelHighlights,
+  steps,
+  valueItems,
+} from "./landingData";
+import { DashboardMockup, HeroMockup, KanbanMockup } from "./LandingMockups";
 
-function WashBay() {
-  return (
-    <svg
-      viewBox="0 0 480 380"
-      aria-hidden="true"
-      className="w-full rounded-card bg-heading text-surface"
-    >
-      <circle cx="240" cy="192" r="151" className="fill-sidebar-active" />
-      <g
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="6"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      >
-        <path d="M58 315V85Q58 62 81 62H399Q422 62 422 85V315" opacity=".28" />
-        <path d="M113 315V240Q113 217 141 203L166 152Q172 138 193 138H287Q308 138 314 152L339 203Q367 217 367 240V315M142 204H338M113 281H367M163 281V315M317 281V315" />
-        <path
-          d="M134 231L177 239M346 231L303 239M211 254H269"
-          className="stroke-accent"
-          strokeWidth="10"
-        />
-        <path
-          d="M135 87L111 122M178 87L161 112M240 87V112M302 87L319 112M345 87L369 122"
-          strokeDasharray="5 12"
-        />
-        <path
-          d="M84 168Q104 168 104 146Q104 168 124 168Q104 168 104 190Q104 168 84 168ZM337 55Q365 55 365 24Q365 55 393 55Q365 55 365 86Q365 55 337 55Z"
-          className="fill-accent stroke-accent"
-        />
-        <path
-          d="M0 328Q40 328 70 319T150 328T230 328T310 328T390 328T480 328"
-          className="stroke-accent"
-          strokeWidth="3"
-        />
-      </g>
-    </svg>
-  );
-}
-const sections = [
-  ["O desafio", "#desafio"],
-  ["Como funciona", "#rotina"],
-  ["Dúvidas", "#duvidas"],
-];
-
-const steps = [
-  {
-    title: "Na chegada, confirme o pedido",
-    text: "O cliente do segundo carro pede lavagem externa e aspiração. No balcão, a equipe confere a placa e repete os dois serviços para o cliente confirmar.",
-    detail: "Placa",
-    Icon: RectangleHorizontal,
-  },
-  {
-    title: "No box, confira o que falta",
-    text: "A lavagem externa terminou. Antes de liberar o carro, quem assume o serviço confere a placa e vê que ainda falta aspirar os bancos.",
-    detail: "Banco",
-    Icon: Armchair,
-  },
-  {
-    title: "Na entrega, revise o combinado",
-    text: "Com os bancos aspirados, a equipe confere o exterior e o interior. Agora o balcão pode responder ao cliente com precisão. ‘A lavagem e a aspiração estão prontas. Pode retirar o carro.’",
-    detail: "Chave",
-    Icon: KeyRound,
-  },
-];
-
-const questions = [
-  [
-    "Para quem é o LavaPro?",
-    "Para quem administra o lava-rápido, recebe os veículos ou trabalha no box e precisa saber o que cada cliente pediu.",
-  ],
-  [
-    "Como a proposta ajuda na troca de equipe?",
-    "A ideia é que a próxima pessoa consiga conferir o pedido pelo veículo, mesmo quando quem recebeu o cliente já encerrou o turno.",
-  ],
-  [
-    "Já posso usar o LavaPro?",
-    "Ainda estamos preparando o acesso. As páginas Entrar e Criar conta estão em desenvolvimento.",
-  ],
-];
-
-const container = "mx-auto w-full max-w-[1240px] px-5";
-const sectionHeading =
-  "text-3xl font-extrabold leading-tight tracking-tight text-heading sm:text-4xl";
-const paragraph = "max-w-[65ch] leading-relaxed sm:text-lg";
-const textLink =
-  "inline-flex min-h-11 items-center gap-2 font-bold underline-offset-4 hover:underline";
+const container = "mx-auto w-full max-w-[1200px] px-5 sm:px-8";
 
 function Brand() {
   return (
     <Link
       to="/"
-      className="inline-flex min-h-11 items-center gap-1.5 text-xl font-extrabold tracking-tight"
+      className="inline-flex min-h-11 items-center gap-1.5 text-lg font-extrabold tracking-tight text-heading"
     >
-      <Droplets size={22} className="text-accent" aria-hidden="true" />
-      LavaPro
+      <span className="font-extrabold text-accent">LP</span>
+      <span>LavaPro</span>
     </Link>
   );
 }
 
-function SectionLinks() {
-  return sections.map(([label, href]) => (
-    <a key={href} href={href} className={textLink}>
-      {label}
-    </a>
-  ));
-}
-
 function Header() {
+  const [menuOpen, setMenuOpen] = useState(false);
+
   return (
-    <header id="topo" tabIndex={-1} className="border-b border-border">
+    <header
+      id="topo"
+      className="sticky top-0 z-30 border-b border-border bg-canvas"
+    >
       <div
-        className={`${container} flex flex-wrap items-center justify-between gap-x-3 py-4 lg:py-5`}
+        className={`${container} flex h-16 items-center justify-between gap-4`}
       >
-        <div className="text-heading">
-          <Brand />
-        </div>
+        <Brand />
+
         <nav
-          aria-label="Navegação institucional"
-          className="order-last flex w-full flex-wrap gap-x-5 text-sm lg:order-none lg:w-auto lg:gap-x-8"
+          aria-label="Navegação principal"
+          className="hidden items-center gap-7 lg:flex"
         >
-          <SectionLinks />
+          {navLinks.map((link) => (
+            <a
+              key={link.href}
+              href={link.href}
+              className="text-sm font-semibold text-text transition-colors hover:text-heading"
+            >
+              {link.label}
+            </a>
+          ))}
         </nav>
-        <nav
-          aria-label="Acesso"
-          className="flex items-center gap-3 text-sm sm:gap-5"
-        >
-          <Link to="/login" className={textLink}>
+
+        <div className="hidden items-center gap-4 lg:flex">
+          <Link
+            to="/login"
+            className="inline-flex min-h-11 items-center px-2 text-sm font-bold text-heading transition-colors hover:text-primary"
+          >
             Entrar
           </Link>
-          <Link to="/register" className="action max-sm:px-3">
-            Criar conta
+          <Link to="/register" className="action">
+            Começar agora
           </Link>
-        </nav>
+        </div>
+
+        <div className="flex items-center gap-2 lg:hidden">
+          <Link to="/register" className="action px-3.5 text-xs">
+            Começar
+          </Link>
+          <button
+            type="button"
+            aria-expanded={menuOpen}
+            aria-controls="mobile-nav"
+            aria-label={menuOpen ? "Fechar menu" : "Abrir menu"}
+            onClick={() => setMenuOpen((current) => !current)}
+            className="inline-flex h-11 w-11 items-center justify-center rounded-control border border-border bg-surface text-heading transition-colors hover:bg-canvas"
+          >
+            {menuOpen ? (
+              <X size={20} aria-hidden="true" />
+            ) : (
+              <Menu size={20} aria-hidden="true" />
+            )}
+          </button>
+        </div>
       </div>
+
+      {menuOpen ? (
+        <div
+          id="mobile-nav"
+          className="border-t border-border bg-surface lg:hidden"
+        >
+          <nav
+            aria-label="Navegação mobile"
+            className={`${container} flex flex-col gap-1 py-4`}
+          >
+            {navLinks.map((link) => (
+              <a
+                key={link.href}
+                href={link.href}
+                onClick={() => setMenuOpen(false)}
+                className="inline-flex min-h-11 items-center rounded-control px-3 text-sm font-semibold text-text hover:bg-canvas hover:text-heading"
+              >
+                {link.label}
+              </a>
+            ))}
+            <div className="mt-2 flex flex-col gap-2 border-t border-border pt-3">
+              <Link
+                to="/login"
+                onClick={() => setMenuOpen(false)}
+                className="inline-flex min-h-11 items-center justify-center rounded-control border border-border bg-surface text-sm font-bold text-heading hover:bg-canvas"
+              >
+                Entrar
+              </Link>
+              <Link
+                to="/register"
+                onClick={() => setMenuOpen(false)}
+                className="action w-full"
+              >
+                Começar agora
+              </Link>
+            </div>
+          </nav>
+        </div>
+      ) : null}
     </header>
   );
 }
 
-function Routine() {
-  return (
-    <section
-      id="rotina"
-      tabIndex={-1}
-      aria-labelledby="routine-title"
-      className={`${container} py-10 lg:py-16`}
-    >
-      <h2 id="routine-title" className={sectionHeading}>
-        Do balcão à entrega, acompanhe o mesmo carro
-      </h2>
-      <p className={`mt-4 ${paragraph}`}>
-        A proposta do LavaPro é manter o pedido junto da identificação do
-        veículo. Assim, quem assume a próxima etapa sabe o que foi combinado e o
-        que ainda precisa conferir.
-      </p>
-      <figure className="mt-8">
-        <figcaption className="mb-5 text-sm font-bold text-primary">
-          Exemplo de atendimento
-        </figcaption>
-        <div className="grid items-start gap-8 lg:grid-cols-[1.2fr_1fr] lg:gap-16">
-          <ol
-            role="list"
-            className="relative space-y-7 before:absolute before:bottom-0 before:left-[19px] before:top-5 before:w-0.5 before:bg-accent before:content-['']"
-          >
-            {steps.map(({ title, text }, index) => (
-              <li className="relative flex items-start gap-4" key={title}>
-                <span
-                  aria-hidden="true"
-                  className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-heading text-sm font-bold text-surface"
-                >
-                  {index + 1}
-                </span>
-                <div className="min-w-0 pt-1">
-                  <h3 className="text-lg font-extrabold text-heading">
-                    {title}
-                  </h3>
-                  <p className={`mt-2 ${paragraph}`}>{text}</p>
-                </div>
-              </li>
-            ))}
-          </ol>
-          <div className="overflow-hidden rounded-card bg-heading text-surface">
-            <WashBay />
-            <div className="grid grid-cols-3 divide-x divide-sidebar-active border-t border-sidebar-active">
-              {steps.map(({ detail, Icon }) => (
-                <div
-                  key={detail}
-                  className="flex flex-col items-center gap-2 px-2 py-4 text-sm font-bold"
-                >
-                  <Icon size={22} className="text-accent" aria-hidden="true" />
-                  {detail}
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      </figure>
-    </section>
-  );
-}
+function FaqAccordion() {
+  const [openId, setOpenId] = useState(faqItems[0].id);
 
-function Footer() {
   return (
-    <footer className="bg-sidebar text-surface">
-      <div className={`${container} grid gap-7 py-10 sm:grid-cols-3 lg:py-12`}>
-        <div>
-          <Brand />
-          <p className="text-sm">Gestão para lava-rápidos</p>
-          <a href="#topo" className={`mt-3 text-sm ${textLink}`}>
-            Voltar ao topo <ArrowUp size={16} aria-hidden="true" />
-          </a>
-        </div>
-        <nav aria-label="Conheça o LavaPro">
-          <h2 className="font-extrabold">Conheça o LavaPro</h2>
-          <div className="mt-2 flex flex-col items-start text-sm">
-            <SectionLinks />
+    <div className="mx-auto mt-10 max-w-3xl space-y-3">
+      {faqItems.map((item) => {
+        const isOpen = openId === item.id;
+        const buttonId = `faq-button-${item.id}`;
+        const panelId = `faq-panel-${item.id}`;
+
+        return (
+          <div
+            key={item.id}
+            className="overflow-hidden rounded-control border border-border bg-surface"
+          >
+            <h3>
+              <button
+                id={buttonId}
+                type="button"
+                aria-expanded={isOpen}
+                aria-controls={panelId}
+                onClick={() => setOpenId(isOpen ? null : item.id)}
+                className="flex min-h-14 w-full items-center justify-between gap-4 px-5 py-4 text-left text-sm font-extrabold text-heading transition-colors hover:bg-canvas sm:text-base"
+              >
+                <span>{item.question}</span>
+                {isOpen ? (
+                  <Minus
+                    size={18}
+                    className="shrink-0 text-primary"
+                    aria-hidden="true"
+                  />
+                ) : (
+                  <Plus
+                    size={18}
+                    className="shrink-0 text-primary"
+                    aria-hidden="true"
+                  />
+                )}
+              </button>
+            </h3>
+            {isOpen ? (
+              <div
+                id={panelId}
+                role="region"
+                aria-labelledby={buttonId}
+                className="border-t border-border px-5 py-4 text-sm leading-relaxed text-muted sm:text-base"
+              >
+                {item.answer}
+              </div>
+            ) : null}
           </div>
-        </nav>
-        <nav aria-label="Acesso no rodapé">
-          <h2 className="font-extrabold">Acesso</h2>
-          <p className="mt-2 text-sm">Em breve</p>
-          <div className="flex flex-col items-start text-sm">
-            <Link to="/login" className={textLink}>
-              Entrar
-            </Link>
-            <Link to="/register" className={textLink}>
-              Criar conta
-            </Link>
-          </div>
-        </nav>
-      </div>
-    </footer>
+        );
+      })}
+    </div>
   );
 }
 
 export function Home() {
   return (
-    <div className="bg-canvas text-text">
+    <div className="min-h-screen bg-canvas text-text">
       <Header />
+
       <main>
-        <section
-          className={`${container} grid items-center gap-8 py-10 lg:grid-cols-[1.1fr_1fr] lg:gap-14 lg:py-16`}
-        >
-          <div>
-            <p className="mb-4 text-xs font-extrabold uppercase tracking-widest text-primary">
-              Gestão de lava-rápidos
-            </p>
-            <h1 className="text-4xl font-extrabold leading-tight tracking-tight text-heading lg:text-[56px] lg:leading-[1.08]">
-              Seu lava-rápido em ordem, da chegada à entrega.
-            </h1>
-            <p className={`mt-5 ${paragraph}`}>
-              Qual carro vai para o box? A lavagem inclui aspiração? Já dá para
-              entregar? O LavaPro está em desenvolvimento para reunir o que a
-              equipe combinou com o cliente e o que falta fazer em cada veículo.
-            </p>
-            <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2">
-              <Link
-                to="/register"
-                className="action"
-                aria-describedby="access-notice"
-              >
-                Criar conta <ArrowRight size={18} aria-hidden="true" />
-              </Link>
-              <a href="#rotina" className={textLink}>
-                Ver a rotina
-              </a>
-            </div>
-            <p id="access-notice" className="mt-3 text-sm text-muted">
-              Em breve você poderá entrar e criar sua conta.
-            </p>
-          </div>
-          <WashBay />
-        </section>
-        <section
-          id="desafio"
-          tabIndex={-1}
-          aria-labelledby="challenge-title"
-          className="bg-surface"
-        >
+        {/* 2. Hero assimétrico */}
+        <section className="py-12 lg:py-20">
           <div
-            className={`${container} grid gap-6 py-10 lg:grid-cols-[1.2fr_1fr] lg:items-center lg:gap-16 lg:py-16`}
+            className={`${container} grid items-center gap-10 lg:grid-cols-[1.05fr_1fr] lg:gap-12`}
           >
             <div>
-              <h2 id="challenge-title" className={sectionHeading}>
-                Qual dos dois carros prata vai receber a aspiração?
-              </h2>
-              <p className={`mt-4 ${paragraph}`}>
-                Dois carros parecidos chegam quase juntos. Um cliente pede só a
-                lavagem externa. O outro também quer aspirar os bancos. Quem
-                ouviu os pedidos está no balcão, mas quem vai lavar os carros já
-                está no pátio.
+              <span className="inline-flex items-center rounded-full border border-border bg-surface px-3.5 py-1.5 text-xs font-bold text-primary">
+                Gestão feita para lava rápido
+              </span>
+
+              <h1 className="mt-5 text-4xl font-extrabold leading-[1.08] tracking-tight text-heading sm:text-5xl lg:text-[52px]">
+                Seu lava rápido sob controle, do primeiro carro ao{" "}
+                <span className="text-accent">fechamento do caixa.</span>
+              </h1>
+
+              <p className="mt-5 max-w-[50ch] text-base leading-relaxed text-muted sm:text-lg">
+                Ordens de serviço, clientes, pagamentos e a operação do dia em
+                um só lugar. Menos papel e menos esquecimento, mais carros
+                atendidos.
               </p>
+
+              <div className="mt-7 flex flex-wrap items-center gap-3">
+                <Link to="/register" className="action">
+                  Começar agora <ArrowRight size={17} aria-hidden="true" />
+                </Link>
+                <a
+                  href="#painel"
+                  className="inline-flex min-h-11 items-center justify-center rounded-control border border-border bg-surface px-5 text-sm font-bold text-heading transition-colors hover:border-heading hover:bg-canvas"
+                >
+                  Ver demonstração
+                </a>
+              </div>
+
+              <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-semibold text-muted sm:text-sm">
+                <span className="inline-flex items-center gap-1.5">
+                  <Check
+                    size={15}
+                    className="text-primary"
+                    aria-hidden="true"
+                  />
+                  Funciona no celular e no computador
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <Check
+                    size={15}
+                    className="text-primary"
+                    aria-hidden="true"
+                  />
+                  Sem instalar nada
+                </span>
+              </div>
             </div>
-            <p
-              className={`rounded-r-card border-l-4 border-accent bg-canvas p-5 font-semibold ${paragraph}`}
-            >
-              Se o pedido ficou só na conversa, a equipe precisa parar e
-              perguntar de novo ou corre o risco de fazer o serviço no carro
-              errado.
-            </p>
+
+            <HeroMockup />
           </div>
         </section>
-        <Routine />
+
+        {/* 3. Faixa de valor */}
+        <section className="border-y border-border bg-surface py-10 lg:py-12">
+          <div className={`${container} grid gap-8 md:grid-cols-3`}>
+            {valueItems.map((item) => (
+              <div key={item.title} className="text-center md:px-3">
+                <h2 className="text-base font-extrabold text-heading">
+                  {item.title}
+                </h2>
+                <p className="mt-2 text-sm leading-relaxed text-muted">
+                  {item.text}
+                </p>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* 4. Funcionalidades */}
         <section
-          id="duvidas"
-          tabIndex={-1}
-          aria-labelledby="faq-title"
-          className="bg-surface"
+          id="funcionalidades"
+          className="scroll-mt-20 py-16 lg:py-24"
+          aria-labelledby="features-title"
         >
-          <div
-            className={`${container} grid gap-6 py-10 lg:grid-cols-[1fr_1.3fr] lg:gap-16 lg:py-16`}
-          >
-            <h2 id="faq-title" className={sectionHeading}>
-              Dúvidas sobre o LavaPro
-            </h2>
-            <div className="divide-y divide-border border-y border-border">
-              {questions.map(([question, answer]) => (
-                <details key={question} className="group">
-                  <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 py-3 font-bold text-heading [&::-webkit-details-marker]:hidden">
-                    {question}
-                    <ChevronDown
-                      size={18}
-                      className="shrink-0 text-primary group-open:rotate-180"
-                      aria-hidden="true"
-                    />
-                  </summary>
-                  <p className={`pb-4 ${paragraph}`}>{answer}</p>
-                </details>
+          <div className={container}>
+            <div className="mx-auto max-w-2xl text-center">
+              <p className="text-xs font-extrabold uppercase tracking-[0.16em] text-primary">
+                Funcionalidades
+              </p>
+              <h2
+                id="features-title"
+                className="mt-3 text-3xl font-extrabold tracking-tight text-heading sm:text-4xl"
+              >
+                Tudo o que o seu lava rápido precisa no dia a dia
+              </h2>
+            </div>
+
+            <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              {features.map(({ title, text, Icon, soon }) => (
+                <article
+                  key={title}
+                  className="relative flex flex-col rounded-card border border-border bg-surface p-6 transition-shadow hover:shadow-md"
+                >
+                  {soon ? (
+                    <span className="absolute right-5 top-5 inline-flex items-center rounded-full border border-border bg-canvas px-2.5 py-0.5 text-[11px] font-bold text-heading">
+                      Em breve
+                    </span>
+                  ) : null}
+                  <div className="grid h-10 w-10 place-items-center rounded-control bg-canvas text-primary">
+                    <Icon size={20} aria-hidden="true" />
+                  </div>
+                  <h3 className="mt-5 text-base font-extrabold text-heading">
+                    {title}
+                  </h3>
+                  <p className="mt-2 text-sm leading-relaxed text-muted">
+                    {text}
+                  </p>
+                </article>
               ))}
             </div>
           </div>
         </section>
+
+        {/* 5. Painel de operação */}
         <section
-          className={`${container} flex flex-wrap items-center justify-between gap-x-8 gap-y-4 py-10 lg:py-16`}
+          id="painel"
+          className="scroll-mt-20 bg-sidebar py-16 text-surface lg:py-24"
+          aria-labelledby="panel-title"
         >
-          <h2 className={sectionHeading}>
-            Um pedido claro para quem recebe, lava e entrega.
-          </h2>
-          <a
-            href="#rotina"
-            className={`rounded-control border border-border bg-surface px-5 text-primary ${textLink}`}
+          <div
+            className={`${container} grid items-center gap-10 lg:grid-cols-[0.95fr_1.15fr] lg:gap-14`}
           >
-            Rever as etapas <ArrowRight size={18} aria-hidden="true" />
-          </a>
+            <div>
+              <p className="text-xs font-extrabold uppercase tracking-[0.16em] text-accent">
+                Painel de operação
+              </p>
+              <h2
+                id="panel-title"
+                className="mt-3 text-3xl font-extrabold leading-tight tracking-tight text-surface sm:text-4xl"
+              >
+                Saiba o que fazer agora, sem perguntar pra ninguém
+              </h2>
+              <p className="mt-4 max-w-[46ch] text-base leading-relaxed text-surface opacity-85">
+                O quadro mostra cada ordem por status. Carros esperando há muito
+                tempo ou prontos sem retirada ganham destaque.
+              </p>
+              <ul className="mt-6 space-y-3">
+                {panelHighlights.map((item) => (
+                  <li
+                    key={item}
+                    className="flex items-start gap-2.5 text-sm text-surface"
+                  >
+                    <Check
+                      size={17}
+                      className="mt-0.5 shrink-0 text-accent"
+                      aria-hidden="true"
+                    />
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <KanbanMockup />
+          </div>
+        </section>
+
+        {/* 6. Como funciona */}
+        <section
+          id="como-funciona"
+          className="scroll-mt-20 py-16 lg:py-24"
+          aria-labelledby="steps-title"
+        >
+          <div className={container}>
+            <div className="mx-auto max-w-2xl text-center">
+              <p className="text-xs font-extrabold uppercase tracking-[0.16em] text-primary">
+                Como funciona
+              </p>
+              <h2
+                id="steps-title"
+                className="mt-3 text-3xl font-extrabold tracking-tight text-heading sm:text-4xl"
+              >
+                Pronto para usar em três passos
+              </h2>
+            </div>
+
+            <ol className="mt-12 grid gap-8 md:grid-cols-3">
+              {steps.map((step, index) => (
+                <li key={step.title} className="space-y-3">
+                  <span
+                    aria-hidden="true"
+                    className="grid h-10 w-10 place-items-center rounded-full bg-primary text-sm font-extrabold text-surface"
+                  >
+                    {index + 1}
+                  </span>
+                  <h3 className="text-lg font-extrabold text-heading">
+                    {step.title}
+                  </h3>
+                  <p className="text-sm leading-relaxed text-muted">
+                    {step.text}
+                  </p>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </section>
+
+        {/* 7. Dashboard */}
+        <section
+          className="border-y border-border bg-surface py-16 lg:py-24"
+          aria-labelledby="dashboard-title"
+        >
+          <div
+            className={`${container} grid items-center gap-10 lg:grid-cols-[1.05fr_0.95fr] lg:gap-14`}
+          >
+            <div className="order-2 lg:order-1">
+              <DashboardMockup />
+            </div>
+
+            <div className="order-1 lg:order-2">
+              <p className="text-xs font-extrabold uppercase tracking-[0.16em] text-primary">
+                Dashboard
+              </p>
+              <h2
+                id="dashboard-title"
+                className="mt-3 text-3xl font-extrabold leading-tight tracking-tight text-heading sm:text-4xl"
+              >
+                Os números do mês, sem montar planilha
+              </h2>
+              <p className="mt-4 max-w-[46ch] text-base leading-relaxed text-muted">
+                Veja quanto entrou, quais serviços mais vendem e como o caixa
+                está. Decida preços e escala com dados, não com palpite.
+              </p>
+              <ul className="mt-6 space-y-2.5">
+                {dashboardHighlights.map((item) => (
+                  <li
+                    key={item}
+                    className="flex items-start gap-2.5 text-sm font-medium text-text"
+                  >
+                    <Check
+                      size={17}
+                      className="mt-0.5 shrink-0 text-primary"
+                      aria-hidden="true"
+                    />
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        {/* 8. Perguntas frequentes */}
+        <section
+          id="perguntas"
+          className="scroll-mt-20 py-16 lg:py-24"
+          aria-labelledby="faq-title"
+        >
+          <div className={container}>
+            <div className="mx-auto max-w-2xl text-center">
+              <p className="text-xs font-extrabold uppercase tracking-[0.16em] text-primary">
+                Perguntas frequentes
+              </p>
+              <h2
+                id="faq-title"
+                className="mt-3 text-3xl font-extrabold tracking-tight text-heading sm:text-4xl"
+              >
+                Ficou com dúvida?
+              </h2>
+            </div>
+
+            <FaqAccordion />
+          </div>
+        </section>
+
+        {/* 9. CTA final */}
+        <section className="pb-16 lg:pb-24" aria-labelledby="cta-title">
+          <div className={container}>
+            <div className="relative overflow-hidden rounded-card bg-sidebar px-6 py-14 text-center text-surface sm:px-12 lg:py-20">
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-primary opacity-25"
+              />
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute -bottom-20 -left-16 h-52 w-52 rounded-full bg-sidebar-active opacity-70"
+              />
+
+              <div className="relative mx-auto max-w-2xl">
+                <h2
+                  id="cta-title"
+                  className="text-3xl font-extrabold leading-tight tracking-tight text-surface sm:text-4xl"
+                >
+                  Coloque o seu lava rápido no controle ainda hoje
+                </h2>
+                <p className="mt-4 text-base text-surface opacity-85">
+                  Crie sua conta e comece a registrar as ordens de serviço.
+                </p>
+
+                <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+                  <Link
+                    to="/register"
+                    className="inline-flex min-h-11 items-center justify-center gap-2 rounded-control bg-primary px-6 text-sm font-bold text-surface transition-colors hover:bg-accent"
+                  >
+                    Criar minha conta{" "}
+                    <ArrowRight size={17} aria-hidden="true" />
+                  </Link>
+                  <span
+                    aria-disabled="true"
+                    className="inline-flex min-h-11 items-center gap-2 rounded-control border border-muted bg-sidebar-active px-5 text-sm font-semibold text-surface"
+                  >
+                    <span>Falar com a equipe</span>
+                    <span className="rounded-full bg-sidebar px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-accent">
+                      Em breve
+                    </span>
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
         </section>
       </main>
-      <Footer />
+
+      {/* 10. Rodapé */}
+      <footer className="border-t border-border bg-surface py-8">
+        <div
+          className={`${container} flex flex-col items-center justify-between gap-4 text-center sm:flex-row sm:text-left`}
+        >
+          <Brand />
+
+          <nav
+            aria-label="Links institucionais"
+            className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs text-muted"
+          >
+            {footerLinks.map((label) => (
+              <span key={label} className="inline-flex items-center gap-1.5">
+                <span className="font-semibold text-text">{label}</span>
+                <span className="rounded-full border border-border bg-canvas px-1.5 py-0.5 text-[10px] font-semibold text-muted">
+                  Em breve
+                </span>
+              </span>
+            ))}
+          </nav>
+
+          <p className="text-xs text-muted">© 2026 LavaPro</p>
+        </div>
+      </footer>
     </div>
   );
 }
