@@ -201,8 +201,8 @@ export function Home() {
               </span>
 
               <h1 className="mt-5 text-4xl font-extrabold leading-[1.08] tracking-tight text-heading sm:text-5xl lg:text-[52px]">
-                Seu lava rápido sob controle, do primeiro carro ao{" "}
-                <span className="text-accent">fechamento do caixa.</span>
+                Seu lava-rápido em movimento.{" "}
+                <span className="text-accent">Sua operação sob controle.</span>
               </h1>
 
               <p className="mt-5 max-w-[50ch] text-base leading-relaxed text-muted sm:text-lg">
