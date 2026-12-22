@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" role="img" aria-label="LavaPro">
+  <rect width="64" height="64" rx="16" fill="#1B2429" />
+  <defs>
+    <clipPath id="lp-fav-top">
+      <path d="M8 8 H56 V29 C45 32.5, 33 38.5, 14 42 H8 Z" />
+    </clipPath>
+    <clipPath id="lp-fav-bot">
+      <path d="M56 34 C44 37.5, 33 43.5, 15 47 V56 H56 Z" />
+    </clipPath>
+  </defs>
+  <g transform="translate(32 32) scale(0.84) translate(-32 -32)">
+    <path
+      d="M32 6 C44 21.5, 53 30.8, 53 40 C53 51.4, 43.6 58, 32 58 C20.4 58, 11 51.4, 11 40 C11 30.8, 20 21.5, 32 6 Z"
+      fill="#FFFFFF"
+      clip-path="url(#lp-fav-top)"
+    />
+    <path
+      d="M32 6 C44 21.5, 53 30.8, 53 40 C53 51.4, 43.6 58, 32 58 C20.4 58, 11 51.4, 11 40 C11 30.8, 20 21.5, 32 6 Z"
+      fill="#E8742C"
+      clip-path="url(#lp-fav-bot)"
+    />
+  </g>
+</svg>
