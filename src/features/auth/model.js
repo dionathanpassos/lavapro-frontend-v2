@@ -19,10 +19,14 @@ export const company = z.object({
 export const refused =
   "E-mail ou senha incorretos. Confira o e-mail e use Mostrar senha para revisar o que digitou.";
 export const duplicate =
-  "Este e-mail já está em uso. Confira os e-mails informados ou entre na sua conta.";
+  "Um dos e-mails já está em uso. Confira o e-mail do lava-rápido nesta etapa e o de acesso na etapa 1, ou entre na sua conta.";
 export const uncertain =
   "Não conseguimos confirmar o cadastro. Tente entrar antes de enviar de novo.";
-export function failure(error, signup) {
+const duplicatePattern =
+  /\buso\b|em utiliza[çc][ãa]o|\bcadastrad|\balready|\bexist/i;
+const emailInUse =
+  "Este e-mail já está em uso. Use outro ou entre na sua conta.";
+export function failure(error, signup, sameEmail = false) {
   const { status, data } = error;
   if (!signup && [400, 401, 403].includes(status)) return { message: refused };
   if (signup) {
@@ -46,16 +50,16 @@ export function failure(error, signup) {
         key === "password" && minimum
           ? "Use pelo menos " + minimum[1] + " caracteres."
           : /email/i.test(key) &&
-              (status === 409 || /uso|cadastrad|already|exist/i.test(detail))
-            ? "Este e-mail já está em uso."
+              (status === 409 || duplicatePattern.test(detail))
+            ? emailInUse
             : "Confira este campo e tente novamente.";
     }
     if (Object.keys(fields).length) return { fields };
-    if (
-      status === 409 ||
-      /e-?mail.*(uso|cadastrad|already|exist)/i.test(data?.message)
-    )
-      return { message: duplicate };
+    if (/e-?mail/i.test(data?.message) && duplicatePattern.test(data?.message))
+      return sameEmail
+        ? { fields: { email: emailInUse } }
+        : { message: duplicate };
+    if (status === 409) return { message: duplicate };
     if (!status || status >= 500 || status === 408)
       return { message: uncertain };
   }

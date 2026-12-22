@@ -62,3 +62,40 @@ test("mensagens seguras por contexto e regra informada pelo servidor", () => {
     { password: "Use pelo menos 10 caracteres." },
   );
 });
+test("400 Email em utilização sem campo só identifica o endereço quando é único", async (t) => {
+  t.mock.method(globalThis, "fetch", async () =>
+    Response.json(
+      {
+        status: 400,
+        error: "Bad Request",
+        message: "Email em utilização",
+        fieldErrors: null,
+      },
+      { status: 400 },
+    ),
+  );
+  await assert.rejects(registerAccount(sample), (error) => {
+    assert.deepEqual(failure(error, true), { message: duplicate });
+    assert.match(failure(error, true, true).fields.email, /já está em uso/);
+    assert.deepEqual(failure(error, false), { message: refused });
+    return true;
+  });
+});
+test("prioriza o campo indicado e mantém outros erros separados", () => {
+  assert.deepEqual(
+    Object.keys(
+      failure(
+        {
+          status: 400,
+          data: { fieldErrors: { companyEmail: "Email em utilização" } },
+        },
+        true,
+      ).fields,
+    ),
+    ["companyEmail"],
+  );
+  assert.notEqual(
+    failure({ status: 400, data: { message: "Email inválido" } }, true).message,
+    duplicate,
+  );
+});

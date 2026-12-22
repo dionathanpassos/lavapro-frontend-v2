@@ -114,7 +114,11 @@ export function Access({ signup = false, setToken }) {
       },
       onError(error) {
         setVisible(false);
-        const result = failure(error, signup);
+        const result = failure(
+          error,
+          signup,
+          payload.email === payload.companyEmail,
+        );
         if (result.fields) {
           const minimum = result.fields.password?.match(
             /^Use pelo menos (\d+) caracteres/,
