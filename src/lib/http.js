@@ -1,4 +1,9 @@
-const base = (import.meta.env?.VITE_API_URL ?? "").replace(/\/+$/, "");
+const base = (
+  import.meta.env
+    ? import.meta.env.VITE_API_URL ||
+      "https://api.lavapro.dionathanpassos.com.br"
+    : ""
+).replace(/\/+$/, "");
 export class HttpError extends Error {
   constructor(status, data) {
     super(`Falha HTTP ${status}`);

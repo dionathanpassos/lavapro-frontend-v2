@@ -27,3 +27,18 @@
     @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-control bg-primary px-5 text-sm font-bold text-surface transition-colors hover:bg-heading;
   }
 }
+@layer components {
+  .access :focus-visible {
+    @apply outline-primary outline-offset-2;
+  }
+  .access aside :focus-visible {
+    @apply outline-accent;
+  }
+  .access a,
+  .access .back {
+    @apply inline-flex min-h-11 items-center justify-center gap-2 text-sm font-bold text-primary underline underline-offset-4 hover:text-heading;
+  }
+  .access input {
+    scroll-margin-block: 6rem;
+  }
+}

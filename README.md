@@ -1,8 +1,8 @@
 # LavaPro
 
-Base inicial em React e JavaScript. Requer Node 22.12+ e npm. Instale com `npm ci` e inicie com `npm run dev`. Para configurar uma API, copie .env.example para .env.local e defina VITE_API_URL. Sem valor, as chamadas usam a origem atual. Nunca coloque segredos no frontend.
+Base inicial em React e JavaScript. Requer Node 22.12+ e npm. Instale com `npm ci` e inicie com `npm run dev`. Para configurar uma API, copie .env.example para .env.local e defina VITE_API_URL. Por padrão, o app usa https://api.lavapro.dionathanpassos.com.br. Nunca coloque segredos no frontend.
 
-A página inicial apresenta a marca e os acessos. /login e /register são rotas reservadas, sem coleta de dados ou autenticação. Ainda não há contrato de API integrado.
+A landing leva a /login e /register. O cadastro usa POST /api/auth/register e retorna ao login. POST /api/auth/login abre /app com token mantido somente em memória. Sair ou recarregar encerra o acesso local.
 
 ## Organização
 

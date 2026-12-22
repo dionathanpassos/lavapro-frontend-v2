@@ -11,6 +11,7 @@ export default {
       text: "var(--color-text)",
       heading: "var(--color-heading)",
       muted: "var(--color-muted)",
+      support: "var(--color-support)",
       border: "var(--color-border)",
       success: "var(--color-success)",
       danger: "var(--color-danger)",
