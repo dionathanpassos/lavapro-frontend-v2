@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 56" fill="none" role="img" aria-label="LavaPro">
+  <defs>
+    <clipPath id="lp-lockup-d-top">
+      <path d="M0 0 H64 V27 C50 31, 34 39, 10 43 H0 Z" />
+    </clipPath>
+    <clipPath id="lp-lockup-d-bot">
+      <path d="M64 33 C48 37, 34 45, 11 49 V64 H64 Z" />
+    </clipPath>
+  </defs>
+  <rect x="2" y="4" width="48" height="48" rx="12" fill="#28343A" />
+  <g transform="translate(26 28) scale(0.62) translate(-32 -32)">
+    <path
+      d="M32 6 C44 21.5, 53 30.8, 53 40 C53 51.4, 43.6 58, 32 58 C20.4 58, 11 51.4, 11 40 C11 30.8, 20 21.5, 32 6 Z"
+      fill="#FFFFFF"
+      clip-path="url(#lp-lockup-d-top)"
+    />
+    <path
+      d="M32 6 C44 21.5, 53 30.8, 53 40 C53 51.4, 43.6 58, 32 58 C20.4 58, 11 51.4, 11 40 C11 30.8, 20 21.5, 32 6 Z"
+      fill="#E8742C"
+      clip-path="url(#lp-lockup-d-bot)"
+    />
+  </g>
+  <text
+    x="64"
+    y="37"
+    font-family="Manrope, 'Inter', system-ui, -apple-system, sans-serif"
+    font-size="28"
+    font-weight="800"
+    letter-spacing="-0.8"
+    fill="#FFFFFF"
+  >Lava<tspan fill="#E8742C">Pro</tspan></text>
+</svg>

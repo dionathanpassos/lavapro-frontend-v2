@@ -1,9 +1,10 @@
 import { CheckCircle2 } from "lucide-react";
 import { kanbanColumns, topServices } from "./landingData";
+import lavaproLogoDark from "../../assets/brand/lavapro-logo-dark.svg";
 
 export function HeroMockup() {
   return (
-    <div className="relative mx-auto w-full min-w-0 max-w-[560px] sm:pb-12">
+    <div className="relative mx-auto w-full min-w-0 max-w-[560px] sm:pb-14">
       <div className="mb-2 flex justify-end">
         <span className="inline-flex items-center rounded-full border border-border bg-surface px-3 py-1 text-[11px] font-semibold text-muted">
           Prévia ilustrativa · dados de exemplo
@@ -34,13 +35,14 @@ export function HeroMockup() {
           <span className="h-2.5 w-2.5 rounded-full bg-border" />
         </div>
 
-        <div className="grid sm:grid-cols-[96px_1fr]">
+        <div className="grid sm:grid-cols-[112px_1fr]">
           {/* Mini sidebar */}
           <div className="hidden flex-col gap-3 bg-sidebar p-3 text-surface sm:flex">
-            <div className="flex items-center gap-1.5 text-[11px] font-extrabold">
-              <span className="text-accent">LP</span>
-              <span>LavaPro</span>
-            </div>
+            <img
+              src={lavaproLogoDark}
+              alt="LavaPro"
+              className="h-[22px] w-auto self-start"
+            />
             <div className="space-y-1.5 pt-1">
               <div className="h-2 w-full rounded-full bg-sidebar-active" />
               <div className="h-2 w-4/5 rounded-full bg-sidebar-active" />
@@ -141,7 +143,7 @@ export function HeroMockup() {
       </div>
 
       {/* Notificação ilustrativa (Civic pronto) - abaixo no mobile, posicionada sem cobrir o conteúdo em sm+ */}
-      <div className="mt-3 flex items-start gap-2.5 rounded-control border border-border bg-surface p-3 shadow-lg sm:absolute sm:bottom-0 sm:-left-4 sm:z-20 sm:mt-0 sm:max-w-[260px]">
+      <div className="mt-3 flex items-start gap-2.5 rounded-control border border-border bg-surface p-3 shadow-lg sm:absolute sm:bottom-0 sm:-left-8 sm:z-20 sm:mt-0 sm:max-w-[240px]">
         <span className="mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-full bg-canvas text-success">
           <CheckCircle2 size={16} aria-hidden="true" />
         </span>

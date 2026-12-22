@@ -12,17 +12,14 @@ import {
   valueItems,
 } from "./landingData";
 import { DashboardMockup, HeroMockup, KanbanMockup } from "./LandingMockups";
+import lavaproLogoLight from "../../assets/brand/lavapro-logo-light.svg";
 
 const container = "mx-auto w-full max-w-[1200px] px-5 sm:px-8";
 
 function Brand() {
   return (
-    <Link
-      to="/"
-      className="inline-flex min-h-11 items-center gap-1.5 text-lg font-extrabold tracking-tight text-heading"
-    >
-      <span className="font-extrabold text-accent">LP</span>
-      <span>LavaPro</span>
+    <Link to="/" className="inline-flex min-h-11 items-center">
+      <img src={lavaproLogoLight} alt="LavaPro" className="h-8 w-auto sm:h-9" />
     </Link>
   );
 }
