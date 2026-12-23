@@ -34,7 +34,7 @@ export function App() {
         <BrowserRouter>
           <Routes>
             <Route path="/app" element={<Navigate replace to="/dashboard" />} />
-            <Route path="/" element={<Home />} />
+            <Route path="/" element={<Home authenticated={Boolean(token)} />} />
             <Route
               path="/login"
               element={
