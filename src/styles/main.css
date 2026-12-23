@@ -42,13 +42,3 @@
     scroll-margin-block: 6rem;
   }
 }
-
-@container (max-width: 10rem) {
-  .daily-label {
-    display: none;
-  }
-  .daily-first {
-    left: 0;
-    transform: none;
-  }
-}
