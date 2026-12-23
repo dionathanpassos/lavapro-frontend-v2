@@ -1,12 +1,20 @@
+.overview-metrics,
 .overview-grid {
   grid-template-columns: minmax(0, 1fr);
+}
+
+.overview-metrics {
   grid-template-areas:
-    "orders"
-    "customers"
-    "statuses"
     "monthRevenue"
     "todayRevenue"
     "averageTicket"
+    "orders"
+    "customers";
+}
+
+.overview-grid {
+  grid-template-areas:
+    "statuses"
     "daily"
     "payments"
     "cash"
@@ -14,40 +22,36 @@
 }
 
 @media (min-width: 340px) {
-  .overview-grid {
+  .overview-metrics {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     grid-template-areas:
-      "orders customers"
-      "statuses statuses"
       "monthRevenue monthRevenue"
       "todayRevenue averageTicket"
-      "daily daily"
-      "payments payments"
-      "cash cash"
-      "services services";
+      "orders customers";
   }
 }
 
 @media (min-width: 640px) {
   .overview-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     grid-template-areas:
-      "orders monthRevenue"
-      "todayRevenue averageTicket"
       "statuses statuses"
       "daily daily"
       "services cash"
-      "customers payments";
+      "payments payments";
   }
 }
 
 @media (min-width: 1280px) {
+  .overview-metrics {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-areas: "monthRevenue todayRevenue averageTicket orders customers";
+  }
+
   .overview-grid {
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    grid-template-rows: auto auto auto 1fr;
     grid-template-areas:
-      "orders monthRevenue todayRevenue averageTicket"
       "statuses statuses daily daily"
-      "services services cash customers"
       "services services cash payments";
   }
 }

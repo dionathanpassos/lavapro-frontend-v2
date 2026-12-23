@@ -150,28 +150,7 @@ export function Dashboard() {
           </Button>
         </div>
       </HeaderContent>
-      <div className="overview-grid grid gap-4">
-        <Block compact area="orders" query={orders} label="as OS do mês">
-          {(data) => (
-            <Metric
-              icon={ClipboardList}
-              label="OS do mês"
-              value={data.totalMonth.toLocaleString("pt-BR")}
-            />
-          )}
-        </Block>
-        <Block compact area="customers" query={customers} label="os clientes">
-          {(data) => (
-            <Metric
-              icon={Users}
-              label="Clientes cadastrados"
-              value={data.total.toLocaleString("pt-BR")}
-            />
-          )}
-        </Block>
-        <Block area="statuses" query={orders} label="as ordens por status">
-          {(data) => <OrderStatus data={data} />}
-        </Block>
+      <div className="overview-metrics grid gap-4">
         {[
           ["monthRevenue", "Faturamento do mês", CircleDollarSign],
           ["todayRevenue", "Faturamento de hoje", Activity],
@@ -193,6 +172,29 @@ export function Dashboard() {
             )}
           </Block>
         ))}
+        <Block compact area="orders" query={orders} label="as OS do mês">
+          {(data) => (
+            <Metric
+              icon={ClipboardList}
+              label="OS do mês"
+              value={data.totalMonth.toLocaleString("pt-BR")}
+            />
+          )}
+        </Block>
+        <Block compact area="customers" query={customers} label="os clientes">
+          {(data) => (
+            <Metric
+              icon={Users}
+              label="Clientes cadastrados"
+              value={data.total.toLocaleString("pt-BR")}
+            />
+          )}
+        </Block>
+      </div>
+      <div className="overview-grid grid gap-4">
+        <Block area="statuses" query={orders} label="as ordens por status">
+          {(data) => <OrderStatus data={data} />}
+        </Block>
         <Block area="daily" query={financial} label="a receita por dia">
           {(data) => <DailyRevenue data={data} />}
         </Block>
