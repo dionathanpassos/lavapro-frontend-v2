@@ -14,6 +14,7 @@ import { formatMoney } from "../../lib/format";
 import { useDashboard } from "./useDashboard";
 import { DailyRevenue } from "./DailyRevenue";
 import { OrderStatus, CashFlow, Services } from "./Operations";
+import { RecentOrders } from "./RecentOrders";
 import "./overview.css";
 
 const time = new Intl.DateTimeFormat("pt-BR", {
@@ -122,6 +123,7 @@ export function Dashboard() {
     financial,
     cash,
     services,
+    recentOrders,
     busy,
     expired,
     failed,
@@ -212,6 +214,9 @@ export function Dashboard() {
           {(data) => <Services data={data} />}
         </Block>
       </div>
+      <Block query={recentOrders} label="as últimas ordens de serviço">
+        {(data) => <RecentOrders orders={data} />}
+      </Block>
     </>
   );
 }

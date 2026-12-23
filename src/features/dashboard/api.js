@@ -17,7 +17,27 @@ const summary = z.object({
 });
 
 const count = z.int().nonnegative();
+const recentOrder = z.object({
+  id: z.int(),
+  createdAt: z.iso.datetime({ local: true, offset: true }),
+  status: z.string().trim().min(1),
+  totalAmount: cents,
+  vehicle: z
+    .object({
+      plate: z.string().nullish(),
+      model: z.string().nullish(),
+      customer: z.object({ name: z.string().nullish() }).nullish(),
+    })
+    .nullish(),
+});
 const schemas = {
+  recentOrders: z
+    .object({ content: z.array(recentOrder) })
+    .transform(({ content }) =>
+      content
+        .sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt))
+        .slice(0, 10),
+    ),
   financial: summary,
   "service-order": z.object({
     totalMonth: count,
@@ -41,7 +61,11 @@ const schemas = {
 
 /** Consulta uma origem autenticada, valida a resposta e converte reais em centavos. */
 export async function getDashboardSection(source, token, signal) {
-  const data = await http("/api/dashboard/" + source, {
+  const path =
+    source === "recentOrders"
+      ? "/api/service-orders?size=10&sort=createdAt,DESC"
+      : "/api/dashboard/" + source;
+  const data = await http(path, {
     method: "GET",
     headers: { Authorization: "Bearer " + token },
     signal: AbortSignal.any([signal, AbortSignal.timeout(20000)]),

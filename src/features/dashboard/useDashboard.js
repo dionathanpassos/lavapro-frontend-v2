@@ -9,6 +9,7 @@ const sources = [
   "financial",
   "cash-flow",
   "best-selling",
+  "recentOrders",
 ];
 
 /** Carrega as origens em paralelo e mantém o cache isolado por montagem do painel. */
@@ -30,13 +31,14 @@ export function useDashboard() {
   useEffect(() => {
     if (expired) logout();
   }, [expired, logout]);
-  const [orders, customers, financial, cash, services] = queries;
+  const [orders, customers, financial, cash, services, recentOrders] = queries;
   return {
     orders,
     customers,
     financial,
     cash,
     services,
+    recentOrders,
     expired,
     busy: queries.some((query) => query.isFetching),
     failed: queries.some((query) => query.isError),
