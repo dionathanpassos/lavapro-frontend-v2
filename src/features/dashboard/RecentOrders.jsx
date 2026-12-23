@@ -12,8 +12,6 @@ const statuses = new Map([
   ["DELIVERED", ["Entregue", "bg-canvas text-support"]],
   ["CANCELED", ["Cancelada", "bg-canvas text-danger"]],
 ]);
-const columns =
-  "md:grid-cols-[0.65fr_1.4fr_2fr_1.3fr_1fr] md:items-center md:gap-4";
 
 function OrderRow({ order }) {
   const { id, createdAt, vehicle, status, totalAmount } = order;
@@ -23,26 +21,21 @@ function OrderRow({ order }) {
   ];
   const car = [vehicle?.model, vehicle?.plate].filter(Boolean).join(" · ");
   return (
-    <li
-      className={
-        "grid grid-cols-[1fr_auto] items-center gap-2 py-3 text-sm " + columns
-      }
-    >
+    <li className="order-columns grid grid-cols-[1fr_auto] items-center gap-2 py-3 text-sm [overflow-wrap:anywhere]">
       <strong className="text-heading">
         <span className="sr-only">OS </span>#{id}
       </strong>
-      <time
-        dateTime={createdAt}
-        className="text-right text-xs text-support md:text-left"
-      >
+      <time dateTime={createdAt} className="text-right text-xs text-support">
         <span className="sr-only">Abertura </span>
         {dateTime.format(new Date(createdAt))}
       </time>
-      <div className="col-span-full md:col-span-1">
-        <p className="font-semibold">
+      <div className="order-vehicle col-span-full">
+        <p className="font-bold text-heading">
+          {car || "Veículo não informado"}
+        </p>
+        <p className="text-xs text-support">
           {vehicle?.customer?.name || "Cliente não informado"}
         </p>
-        <p className="text-xs text-support">{car || "Veículo não informado"}</p>
       </div>
       <span
         className={
@@ -75,17 +68,14 @@ export function RecentOrders({ orders }) {
           Nenhuma ordem de serviço encontrada.
         </p>
       ) : (
-        <>
+        <div className="recent-orders">
           <div
             aria-hidden
-            className={
-              "mt-4 hidden border-b border-border pb-2 text-xs font-bold text-support md:grid " +
-              columns
-            }
+            className="order-columns mt-4 hidden border-b border-border pb-2 text-xs font-bold text-support"
           >
             <span>OS</span>
             <span>Abertura</span>
-            <span>Cliente / Veículo</span>
+            <span>Veículo / Cliente</span>
             <span>Status</span>
             <span className="text-right">Valor</span>
           </div>
@@ -94,7 +84,7 @@ export function RecentOrders({ orders }) {
               <OrderRow key={order.id} order={order} />
             ))}
           </ol>
-        </>
+        </div>
       )}
     </Card>
   );

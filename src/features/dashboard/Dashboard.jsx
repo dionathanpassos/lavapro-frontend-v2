@@ -213,10 +213,14 @@ export function Dashboard() {
         >
           {(data) => <Services data={data} />}
         </Block>
+        <Block
+          area="recent"
+          query={recentOrders}
+          label="as últimas ordens de serviço"
+        >
+          {(data) => <RecentOrders orders={data} />}
+        </Block>
       </div>
-      <Block query={recentOrders} label="as últimas ordens de serviço">
-        {(data) => <RecentOrders orders={data} />}
-      </Block>
     </>
   );
 }
