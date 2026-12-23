@@ -8,6 +8,7 @@ export default {
       "sidebar-active": "var(--color-sidebar-active)",
       primary: "var(--color-primary)",
       accent: "var(--color-accent)",
+      peach: "var(--color-peach)",
       text: "var(--color-text)",
       heading: "var(--color-heading)",
       muted: "var(--color-muted)",

@@ -1,9 +1,10 @@
 import { useState } from "react";
-import { Link, BrowserRouter, Routes, Route } from "react-router-dom";
+import { Link, Navigate, BrowserRouter, Routes, Route } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { FeedbackProvider } from "../components/Feedback";
 import { Home } from "../features/landing/Home";
-import { Access, Welcome } from "../features/auth/Access";
+import { Access } from "../features/auth/Access";
+import { Dashboard } from "../features/dashboard/Dashboard";
 const client = new QueryClient();
 export function App() {
   const [token, setToken] = useState(null);
@@ -23,7 +24,13 @@ export function App() {
             />
             <Route
               path="/app"
-              element={<Welcome token={token} setToken={setToken} />}
+              element={
+                token ? (
+                  <Dashboard token={token} setToken={setToken} />
+                ) : (
+                  <Navigate replace to="/login" />
+                )
+              }
             />
             <Route
               path="*"
