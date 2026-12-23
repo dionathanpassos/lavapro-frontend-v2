@@ -2,7 +2,7 @@
 
 Base inicial em React e JavaScript. Requer Node 22.12+ e npm. Instale com `npm ci` e inicie com `npm run dev`. Para configurar uma API, copie .env.example para .env.local e defina VITE_API_URL. Por padrão, o app usa https://api.lavapro.dionathanpassos.com.br. Nunca coloque segredos no frontend.
 
-A landing leva a /login e /register. O cadastro usa POST /api/auth/register e retorna ao login. POST /api/auth/login abre /app com token mantido somente em memória. Sair ou recarregar encerra o acesso local.
+A landing leva a /login e /register. O cadastro usa POST /api/auth/register e retorna ao login. POST /api/auth/login abre /dashboard. A sessão sobrevive à recarga na mesma aba via sessionStorage. Sair ou receber 401 no painel limpa a sessão. /app redireciona para /dashboard.
 
 ## Organização
 

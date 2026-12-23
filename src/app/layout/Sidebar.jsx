@@ -25,7 +25,7 @@ function Navigation({ onLogout, onClose }) {
         className="border-t border-sidebar-active pt-4"
       >
         <NavLink
-          to="/app"
+          to="/dashboard"
           end
           onClick={onClose}
           className="flex border-l-[3px] border-transparent items-center gap-3 rounded-control p-3 text-sm font-bold hover:bg-sidebar-active aria-[current=page]:border-accent aria-[current=page]:bg-sidebar-active"

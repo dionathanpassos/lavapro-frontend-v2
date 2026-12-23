@@ -99,7 +99,7 @@ export function Access({ signup = false, setToken }) {
           });
         else {
           setToken(token);
-          navigate("/app", { replace: true });
+          navigate("/dashboard", { replace: true });
         }
       },
       onError(error) {
