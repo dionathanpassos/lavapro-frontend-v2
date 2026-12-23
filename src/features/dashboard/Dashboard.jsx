@@ -1,44 +1,86 @@
 import {
-  CircleDollarSign,
   Activity,
+  CircleDollarSign,
   Ticket,
   RefreshCw,
   CircleCheck,
   Undo2,
+  ClipboardList,
+  Users,
 } from "lucide-react";
 import { HeaderContent } from "../../app/layout/Header";
 import { Card, Button } from "../../components/Controls";
 import { formatMoney } from "../../lib/format";
-import { useFinancial } from "./useFinancial";
+import { useDashboard } from "./useDashboard";
 import { DailyRevenue } from "./DailyRevenue";
+import { OrderStatus, CashFlow, Services } from "./Operations";
+import "./overview.css";
 
-const metrics =
-  "grid grid-cols-[repeat(auto-fit,minmax(min(100%,8rem),1fr))] gap-4 md:grid-cols-3";
-function Revenue({ data }) {
+const time = new Intl.DateTimeFormat("pt-BR", {
+  hour: "2-digit",
+  minute: "2-digit",
+});
+
+function Block({ area, query, label, children, compact = false }) {
+  const { data, isError, isFetching, dataUpdatedAt, refetch } = query;
   return (
-    <dl className={metrics}>
-      {[
-        [CircleDollarSign, "Faturamento do mês", data.monthRevenue],
-        [Activity, "Faturamento de hoje", data.todayRevenue],
-        [Ticket, "Ticket médio", data.averageTicket],
-      ].map(([Icon, label, value]) => (
+    <div
+      style={{ gridArea: area }}
+      className="flex min-w-0 flex-col gap-2 [&>section]:flex-1"
+    >
+      {isError && (
         <div
-          key={label}
-          className="group grid items-center gap-x-3 gap-y-1 rounded-card border border-border bg-surface p-3 first:col-span-full first:grid-cols-[auto_1fr] sm:grid-cols-[auto_1fr] sm:px-4 md:first:col-span-1"
+          role="alert"
+          className="rounded-card border border-border bg-surface p-3 text-sm font-semibold text-danger"
         >
-          <dt className="contents">
-            <span className="grid size-10 place-items-center rounded-control bg-peach text-primary sm:row-span-2 group-first:row-span-2">
-              <Icon aria-hidden size={19} />
-            </span>
-            <span className="self-end text-xs font-bold text-support">
-              {label}
-            </span>
-          </dt>
-          <dd className="self-start text-lg font-extrabold leading-tight sm:text-xl">
-            {formatMoney(value)}
-          </dd>
+          {data
+            ? "Dados desatualizados. Última atualização às " +
+              time.format(dataUpdatedAt) +
+              "."
+            : "Não foi possível carregar " + label + "."}
+          <button
+            className="block min-h-11 text-left font-bold text-primary underline underline-offset-4 hover:text-heading disabled:text-support"
+            disabled={isFetching}
+            onClick={() => refetch({ cancelRefetch: false })}
+          >
+            {isFetching ? "Atualizando…" : "Tentar novamente"}
+          </button>
         </div>
-      ))}
+      )}
+      {data
+        ? children(data)
+        : !isError && (
+            <div
+              role="status"
+              className={
+                "flex-1 rounded-card bg-border motion-safe:animate-pulse " +
+                (compact ? "min-h-20" : "min-h-64")
+              }
+            >
+              <span className="sr-only">Carregando {label}…</span>
+            </div>
+          )}
+    </div>
+  );
+}
+
+function Metric({ icon: Icon, label, value }) {
+  return (
+    <dl className="flex flex-1 flex-wrap items-center gap-3 rounded-card border border-border bg-surface p-3 sm:px-4">
+      <dt className="contents">
+        <span className="grid size-10 place-items-center rounded-control bg-peach text-primary">
+          <Icon aria-hidden size={19} />
+        </span>
+        <span className="sr-only">{label}</span>
+      </dt>
+      <dd className="min-w-0 flex-[1_1_8rem]">
+        <span aria-hidden className="block text-xs font-bold text-support">
+          {label}
+        </span>
+        <strong className="mt-1 block text-lg font-extrabold leading-tight sm:text-xl">
+          {value}
+        </strong>
+      </dd>
     </dl>
   );
 }
@@ -72,91 +114,102 @@ function Payments({ data }) {
     </Card>
   );
 }
-const columns = "grid items-start gap-4 xl:grid-cols-[2fr_1fr]";
-function Loading() {
-  return (
-    <div role="status" className="space-y-4 motion-safe:animate-pulse">
-      <span className="sr-only">Carregando resumo financeiro…</span>
-      <div className={metrics}>
-        {[1, 2, 3].map((n) => (
-          <div
-            key={n}
-            className="h-20 rounded-card bg-border first:col-span-full md:first:col-span-1"
-          />
-        ))}
-      </div>
-      <div className={columns}>
-        <div className="h-96 rounded-card bg-border md:h-[464px]" />
-        <div className="h-56 rounded-card bg-border" />
-      </div>
-    </div>
-  );
-}
+
 export function Dashboard() {
   const {
-    data,
-    isPending,
-    isFetching,
-    isError,
-    dataUpdatedAt,
-    refetch,
+    orders,
+    customers,
+    financial,
+    cash,
+    services,
+    busy,
     expired,
-  } = useFinancial();
+    failed,
+    updatedAt,
+    refresh,
+  } = useDashboard();
   if (expired) return null;
+  const status = busy
+    ? updatedAt
+      ? "Atualizando…"
+      : "Carregando…"
+    : failed
+      ? "Alguns dados estão indisponíveis ou desatualizados."
+      : "Atualizado às " + time.format(updatedAt);
   return (
     <>
       <HeaderContent
-        section="Financeiro"
+        section="Painel de operação"
         title="Visão geral"
-        status={
-          data &&
-          "Atualizado às " +
-            new Date(dataUpdatedAt).toLocaleTimeString("pt-BR", {
-              hour: "2-digit",
-              minute: "2-digit",
-            })
-        }
+        status={status}
       >
-        {data && (
-          <div>
-            <Button busy={isFetching} onClick={() => refetch()}>
-              {!isFetching && <RefreshCw aria-hidden size={18} />}
-              {isFetching ? "Atualizando…" : "Atualizar"}
-            </Button>
-          </div>
-        )}
+        <div>
+          <Button busy={busy} onClick={refresh}>
+            {!busy && <RefreshCw aria-hidden size={18} />}
+            {busy ? "Atualizando…" : "Atualizar"}
+          </Button>
+        </div>
       </HeaderContent>
-      {isPending ? (
-        <Loading />
-      ) : !data ? (
-        <Card wide>
-          <div className="flex flex-col items-center gap-4 py-8 text-center">
-            <p role="alert" className="font-bold text-danger">
-              Não foi possível carregar o resumo financeiro.
-            </p>
-            <div>
-              <Button onClick={() => refetch()}>Tentar novamente</Button>
-            </div>
-          </div>
-        </Card>
-      ) : (
-        <>
-          {isError && (
-            <p
-              role="alert"
-              className="rounded-control border border-danger bg-surface p-4 text-sm font-semibold text-danger"
-            >
-              Não foi possível atualizar. Mostrando os últimos dados
-              disponíveis.
-            </p>
+      <div className="overview-grid grid gap-4">
+        <Block compact area="orders" query={orders} label="as OS do mês">
+          {(data) => (
+            <Metric
+              icon={ClipboardList}
+              label="OS do mês"
+              value={data.totalMonth.toLocaleString("pt-BR")}
+            />
           )}
-          <Revenue data={data} />
-          <div className={columns}>
-            <DailyRevenue data={data} />
-            <Payments data={data} />
-          </div>
-        </>
-      )}
+        </Block>
+        <Block compact area="customers" query={customers} label="os clientes">
+          {(data) => (
+            <Metric
+              icon={Users}
+              label="Clientes cadastrados"
+              value={data.total.toLocaleString("pt-BR")}
+            />
+          )}
+        </Block>
+        <Block area="statuses" query={orders} label="as ordens por status">
+          {(data) => <OrderStatus data={data} />}
+        </Block>
+        {[
+          ["monthRevenue", "Faturamento do mês", CircleDollarSign],
+          ["todayRevenue", "Faturamento de hoje", Activity],
+          ["averageTicket", "Ticket médio", Ticket],
+        ].map(([key, label, icon]) => (
+          <Block
+            compact
+            key={key}
+            area={key}
+            query={financial}
+            label={label.toLowerCase()}
+          >
+            {(data) => (
+              <Metric
+                icon={icon}
+                label={label}
+                value={formatMoney(data[key])}
+              />
+            )}
+          </Block>
+        ))}
+        <Block area="daily" query={financial} label="a receita por dia">
+          {(data) => <DailyRevenue data={data} />}
+        </Block>
+        <Block area="payments" query={financial} label="os pagamentos">
+          {(data) => <Payments data={data} />}
+        </Block>
+        <Block area="cash" query={cash} label="o fluxo de caixa">
+          {(data) => <CashFlow data={data} />}
+        </Block>
+        <Block
+          area="services"
+          query={services}
+          label="os serviços mais vendidos"
+        >
+          {(data) => <Services data={data} />}
+        </Block>
+      </div>
     </>
   );
 }

@@ -16,12 +16,40 @@ const summary = z.object({
     .transform((rows) => rows.sort((a, b) => a.date.localeCompare(b.date))),
 });
 
-/** Consulta o resumo autenticado e normaliza os reais em centavos na entrada. */
-export async function getFinancial(token, signal) {
-  const data = await http("/api/dashboard/financial", {
+const count = z.int().nonnegative();
+const schemas = {
+  financial: summary,
+  "service-order": z.object({
+    totalMonth: count,
+    waiting: count,
+    inProgress: count,
+    ready: count,
+    delivered: count,
+    canceled: count,
+  }),
+  customers: z.object({ total: count }),
+  "cash-flow": z.object({ income: cents, expense: cents, balance: cents }),
+  "best-selling": z
+    .array(
+      z.object({
+        serviceName: z.string().trim().min(1),
+        totalSold: count,
+      }),
+    )
+    .transform((rows) => rows.sort((a, b) => b.totalSold - a.totalSold)),
+};
+
+/** Consulta uma origem autenticada, valida a resposta e converte reais em centavos. */
+export async function getDashboardSection(source, token, signal) {
+  const data = await http("/api/dashboard/" + source, {
     method: "GET",
     headers: { Authorization: "Bearer " + token },
     signal: AbortSignal.any([signal, AbortSignal.timeout(20000)]),
   });
-  return summary.parse(data);
+  return schemas[source].parse(data);
+}
+
+/** Retorna o resumo financeiro com a série em ordem cronológica. */
+export function getFinancial(token, signal) {
+  return getDashboardSection("financial", token, signal);
 }
