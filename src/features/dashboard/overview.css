@@ -14,8 +14,8 @@
 
 .overview-grid {
   grid-template-areas:
-    "statuses"
     "daily"
+    "statuses"
     "payments"
     "cash"
     "services";
@@ -35,8 +35,8 @@
   .overview-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     grid-template-areas:
-      "statuses statuses"
       "daily daily"
+      "statuses statuses"
       "services cash"
       "payments payments";
   }
@@ -51,7 +51,7 @@
   .overview-grid {
     grid-template-columns: repeat(4, minmax(0, 1fr));
     grid-template-areas:
-      "statuses statuses daily daily"
+      "daily daily statuses statuses"
       "services services cash payments";
   }
 }

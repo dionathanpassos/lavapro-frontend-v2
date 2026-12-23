@@ -194,11 +194,11 @@ export function Dashboard() {
         </Block>
       </div>
       <div className="overview-grid grid gap-4">
-        <Block area="statuses" query={orders} label="as ordens por status">
-          {(data) => <OrderStatus data={data} />}
-        </Block>
         <Block area="daily" query={financial} label="a receita por dia">
           {(data) => <DailyRevenue data={data} />}
+        </Block>
+        <Block area="statuses" query={orders} label="as ordens por status">
+          {(data) => <OrderStatus data={data} />}
         </Block>
         <Block area="payments" query={financial} label="os pagamentos">
           {(data) => <Payments data={data} />}

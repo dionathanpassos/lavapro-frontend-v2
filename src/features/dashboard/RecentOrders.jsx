@@ -51,7 +51,15 @@ function OrderRow({ order }) {
       >
         {label}
       </span>
-      <strong className="text-right">{formatMoney(totalAmount)}</strong>
+      <strong className="text-right">
+        {totalAmount == null ? (
+          <span aria-label="Valor não informado" role="img">
+            —
+          </span>
+        ) : (
+          formatMoney(totalAmount)
+        )}
+      </strong>
     </li>
   );
 }
