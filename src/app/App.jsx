@@ -37,7 +37,13 @@ export function App() {
             <Route path="/" element={<Home />} />
             <Route
               path="/login"
-              element={<Access key="login" setToken={setToken} />}
+              element={
+                token ? (
+                  <Navigate replace to="/dashboard" />
+                ) : (
+                  <Access key="login" setToken={setToken} />
+                )
+              }
             />
             <Route
               path="/register"
