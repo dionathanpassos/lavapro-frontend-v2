@@ -1,0 +1,33 @@
+@layer components {
+  .customer-btn {
+    @apply inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-control border border-border bg-surface px-2 text-sm font-bold text-heading enabled:hover:bg-canvas disabled:opacity-50 sm:px-3;
+  }
+  .customer-table {
+    @apply block w-full text-left text-sm md:table;
+  }
+  .customer-table thead {
+    @apply hidden bg-canvas text-xs uppercase tracking-wide text-support md:table-header-group;
+  }
+  .customer-table tbody {
+    @apply block md:table-row-group;
+  }
+  .customer-table tr {
+    @apply flex items-center justify-between gap-1 border-b border-border p-3 md:table-row;
+  }
+  .customer-table td,
+  .customer-table th {
+    @apply md:px-4 md:py-2;
+  }
+  .customer-table th {
+    @apply py-3;
+  }
+  .customer-table tbody tr {
+    @apply hover:bg-canvas;
+  }
+}
+html:has(.customer-editor[open]) {
+  overflow: hidden;
+}
+.customer-editor :focus-visible {
+  @apply outline-primary outline-offset-1;
+}

@@ -16,9 +16,9 @@ export function FeedbackProvider({ children }) {
     const timer = setTimeout(() => setMessage(null), 4500);
     return () => clearTimeout(timer);
   }, [message]);
-  function confirmRemoval(description) {
+  function confirmRemoval(description, label = "Excluir") {
     if (pending.current) return Promise.resolve(false);
-    setPrompt(description);
+    setPrompt({ description, label });
     return new Promise((resolve) => {
       pending.current = resolve;
       dialog.current.showModal();
@@ -56,15 +56,18 @@ export function FeedbackProvider({ children }) {
         onCancel={() => finish(false)}
         className="m-auto w-96 max-w-[90vw] rounded-card bg-surface p-6 text-text backdrop:bg-overlay"
       >
-        <h2 id="confirmation" className="text-xl font-bold">
-          {prompt}
+        <h2
+          id="confirmation"
+          className="[overflow-wrap:anywhere] text-xl font-bold"
+        >
+          {prompt.description}
         </h2>
         <div className="mt-6 flex flex-wrap justify-end gap-4">
           <button className="min-h-11 px-3" onClick={() => finish(false)}>
             Cancelar
           </button>
           <button className="action bg-danger" onClick={() => finish(true)}>
-            Excluir
+            {prompt.label}
           </button>
         </div>
       </dialog>

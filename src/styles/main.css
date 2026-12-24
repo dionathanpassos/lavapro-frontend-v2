@@ -1,4 +1,5 @@
 @import "./tokens.css";
+@import "../features/customers/customers.css";
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
