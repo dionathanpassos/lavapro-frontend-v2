@@ -42,3 +42,20 @@
     scroll-margin-block: 6rem;
   }
 }
+
+html:has(.app-menu[open]) {
+  overflow: hidden;
+  scroll-behavior: auto;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .app-menu[open] > div {
+    animation: menu-enter 180ms ease-out;
+  }
+}
+
+@keyframes menu-enter {
+  from {
+    transform: translateX(-100%);
+  }
+}

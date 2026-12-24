@@ -2,7 +2,7 @@
 
 Base inicial em React e JavaScript. Requer Node 22.12+ e npm. Instale com `npm ci` e inicie com `npm run dev`. Para configurar uma API, copie .env.example para .env.local e defina VITE_API_URL. Por padrão, o app usa https://api.lavapro.dionathanpassos.com.br. Nunca coloque segredos no frontend.
 
-A landing leva a /login e /register. O cadastro usa POST /api/auth/register e retorna ao login. POST /api/auth/login abre /app com token mantido somente em memória. Sair ou recarregar encerra o acesso local.
+A landing leva a /login e /register. O cadastro usa POST /api/auth/register e retorna ao login. POST /api/auth/login abre /dashboard. A sessão sobrevive à recarga na mesma aba via sessionStorage. Sair ou receber 401 no painel limpa a sessão. /app redireciona para /dashboard.
 
 ## Organização
 
@@ -14,6 +14,7 @@ A landing leva a /login e /register. O cadastro usa POST /api/auth/register e re
 
 - React e React DOM renderizam a interface. React Router DOM cuida da navegação. TanStack React Query centraliza cache e estado das consultas.
 - React Hook Form, Zod e @hookform/resolvers estão instalados para os próximos formulários e a validação por esquema.
+- Recharts renderiza o gráfico financeiro responsivo com navegação por teclado. react-is acompanha a versão do React para identificar os elementos usados pelo Recharts.
 - Lucide React fornece os ícones. Fontsource Variable Manrope serve a fonte localmente.
 - Vite e o plugin React executam o ambiente de desenvolvimento e a compilação. Tailwind, PostCSS e Autoprefixer geram os estilos e prefixos.
 - ESLint, @eslint/js, globals e os plugins react e react-hooks verificam JavaScript, JSX e hooks. Prettier confere a formatação. Os testes usam o executor nativo do Node.

@@ -24,7 +24,9 @@ function Brand() {
   );
 }
 
-function Header() {
+function Header({ authenticated }) {
+  const accessPath = authenticated ? "/dashboard" : "/login";
+  const accessLabel = authenticated ? "Acessar plataforma" : "Entrar";
   const [menuOpen, setMenuOpen] = useState(false);
 
   return (
@@ -54,10 +56,10 @@ function Header() {
 
         <div className="hidden items-center gap-4 lg:flex">
           <Link
-            to="/login"
+            to={accessPath}
             className="inline-flex min-h-11 items-center px-2 text-sm font-bold text-heading transition-colors hover:text-primary"
           >
-            Entrar
+            {accessLabel}
           </Link>
           <Link to="/register" className="action">
             Começar agora
@@ -106,11 +108,11 @@ function Header() {
             ))}
             <div className="mt-2 flex flex-col gap-2 border-t border-border pt-3">
               <Link
-                to="/login"
+                to={accessPath}
                 onClick={() => setMenuOpen(false)}
                 className="inline-flex min-h-11 items-center justify-center rounded-control border border-border bg-surface text-sm font-bold text-heading hover:bg-canvas"
               >
-                Entrar
+                {accessLabel}
               </Link>
               <Link
                 to="/register"
@@ -184,10 +186,10 @@ function FaqAccordion() {
   );
 }
 
-export function Home() {
+export function Home({ authenticated }) {
   return (
     <div className="min-h-screen bg-canvas text-text">
-      <Header />
+      <Header authenticated={authenticated} />
 
       <main>
         {/* 2. Hero assimétrico */}

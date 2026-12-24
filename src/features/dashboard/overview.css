@@ -1,0 +1,81 @@
+.overview-metrics,
+.overview-grid {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.overview-metrics {
+  grid-template-areas:
+    "monthRevenue"
+    "todayRevenue"
+    "averageTicket"
+    "orders"
+    "customers";
+}
+
+.overview-grid {
+  grid-template-areas:
+    "daily"
+    "statuses"
+    "payments"
+    "cash"
+    "services"
+    "recent";
+}
+
+@media (min-width: 340px) {
+  .overview-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-areas:
+      "monthRevenue monthRevenue"
+      "todayRevenue averageTicket"
+      "orders customers";
+  }
+}
+
+@media (min-width: 640px) {
+  .overview-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-areas:
+      "daily daily"
+      "statuses statuses"
+      "services cash"
+      "payments payments"
+      "recent recent";
+  }
+}
+
+@media (min-width: 1280px) {
+  .overview-metrics {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-areas: "monthRevenue todayRevenue averageTicket orders customers";
+  }
+
+  .overview-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-areas:
+      "daily daily statuses statuses"
+      "services services cash payments"
+      "recent recent . .";
+  }
+}
+
+.recent-orders {
+  container-type: inline-size;
+}
+
+@container (min-width: 34rem) {
+  .recent-orders .order-columns {
+    display: grid;
+    grid-template-columns: 0.6fr 1.25fr 2fr 1.35fr 1.1fr;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .recent-orders time {
+    text-align: left;
+  }
+
+  .recent-orders .order-vehicle {
+    grid-column: auto;
+  }
+}

@@ -1,30 +1,60 @@
-import { useState } from "react";
-import { Link, BrowserRouter, Routes, Route } from "react-router-dom";
+import { useCallback, useState } from "react";
+import { Link, Navigate, BrowserRouter, Routes, Route } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { FeedbackProvider } from "../components/Feedback";
 import { Home } from "../features/landing/Home";
-import { Access, Welcome } from "../features/auth/Access";
+import { Access } from "../features/auth/Access";
+import { AppLayout } from "./layout/AppLayout";
+import { Dashboard } from "../features/dashboard/Dashboard";
 const client = new QueryClient();
+const sessionKey = "lavapro.token";
+
+function readToken() {
+  try {
+    return sessionStorage.getItem(sessionKey);
+  } catch {
+    return null;
+  }
+}
+
 export function App() {
-  const [token, setToken] = useState(null);
+  const [token, updateToken] = useState(readToken);
+  const setToken = useCallback((value) => {
+    try {
+      if (value) sessionStorage.setItem(sessionKey, value);
+      else sessionStorage.removeItem(sessionKey);
+    } catch {
+      // Com armazenamento bloqueado, a sessão funciona só em memória.
+    }
+    updateToken(value);
+  }, []);
   return (
     <QueryClientProvider client={client}>
       <FeedbackProvider>
         <BrowserRouter>
           <Routes>
-            <Route path="/" element={<Home />} />
+            <Route path="/app" element={<Navigate replace to="/dashboard" />} />
+            <Route path="/" element={<Home authenticated={Boolean(token)} />} />
             <Route
               path="/login"
-              element={<Access key="login" setToken={setToken} />}
+              element={
+                token ? (
+                  <Navigate replace to="/dashboard" />
+                ) : (
+                  <Access key="login" setToken={setToken} />
+                )
+              }
             />
             <Route
               path="/register"
               element={<Access key="register" signup />}
             />
             <Route
-              path="/app"
-              element={<Welcome token={token} setToken={setToken} />}
-            />
+              path="/dashboard"
+              element={<AppLayout token={token} setToken={setToken} />}
+            >
+              <Route index element={<Dashboard />} />
+            </Route>
             <Route
               path="*"
               element={

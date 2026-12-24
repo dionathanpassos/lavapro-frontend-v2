@@ -1,7 +1,9 @@
 import { CircleAlert, LoaderCircle } from "lucide-react";
-export function Card({ children }) {
+export function Card({ children, wide = false }) {
   return (
-    <section className="w-full max-w-[464px] rounded-card border border-border bg-surface p-4 sm:p-8">
+    <section
+      className={`w-full rounded-card border border-border bg-surface p-4 ${wide ? "min-w-0 sm:p-6" : "max-w-[464px] sm:p-8"}`}
+    >
       {children}
     </section>
   );

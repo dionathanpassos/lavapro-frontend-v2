@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from "react";
-import { Link, useLocation, useNavigate, Navigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
@@ -13,16 +13,6 @@ import { Input, Button } from "../../components/Controls";
 import { Layout } from "./Layout";
 import { company, credentials, personal, failure } from "./model";
 import { useAccess } from "./useAccess";
-
-export function Welcome({ token, setToken }) {
-  if (!token) return <Navigate replace to="/login" />;
-  return (
-    <Layout title="Boas-vindas ao LavaPro">
-      <p className="mb-6 mt-2 text-support">Você entrou na sua conta.</p>
-      <Button onClick={() => setToken(null)}>Sair</Button>
-    </Layout>
-  );
-}
 
 export function Access({ signup = false, setToken }) {
   const navigate = useNavigate();
@@ -109,7 +99,7 @@ export function Access({ signup = false, setToken }) {
           });
         else {
           setToken(token);
-          navigate("/app", { replace: true });
+          navigate("/dashboard", { replace: true });
         }
       },
       onError(error) {
