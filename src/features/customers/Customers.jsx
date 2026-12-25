@@ -28,7 +28,7 @@ function Toolbar({ term, change, apply, sort, order }) {
           <input
             id="search-client"
             ref={input}
-            className="h-11 min-w-0 flex-1 px-2 placeholder:text-support focus-visible:outline-none"
+            className="h-11 min-w-0 flex-1 rounded-r-control bg-transparent px-2 placeholder:text-support focus-visible:outline-none"
             placeholder="Nome, telefone ou placa"
             value={term}
             onChange={(e) => change(e.target.value)}
