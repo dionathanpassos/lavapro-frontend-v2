@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 import { NavLink, useLocation } from "react-router-dom";
-import { LayoutDashboard, LogOut, Menu, X } from "lucide-react";
+import { Users, LayoutDashboard, LogOut, Menu, X } from "lucide-react";
 import logo from "../../assets/brand/lavapro-logo-dark.svg";
 
 const action =
@@ -31,6 +31,16 @@ function Navigation({ onLogout, onClose }) {
           className="flex border-l-[3px] border-transparent items-center gap-3 rounded-control p-3 text-sm font-bold hover:bg-sidebar-active aria-[current=page]:border-accent aria-[current=page]:bg-sidebar-active"
         >
           <LayoutDashboard size={18} aria-hidden /> Dashboard
+        </NavLink>
+        <p className="mt-6 mb-2 px-3 text-xs uppercase tracking-widest font-bold">
+          Operação
+        </p>
+        <NavLink
+          to="/customers"
+          onClick={onClose}
+          className="flex border-l-[3px] border-transparent items-center gap-3 rounded-control p-3 text-sm font-bold hover:bg-sidebar-active aria-[current=page]:border-accent aria-[current=page]:bg-sidebar-active"
+        >
+          <Users size={18} aria-hidden /> Clientes
         </NavLink>
       </nav>
       <div className="mt-auto pt-6">

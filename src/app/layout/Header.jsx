@@ -23,12 +23,14 @@ export function HeaderContent({ section, title, status, children }) {
         <h1 className="text-2xl font-extrabold tracking-tight text-heading md:text-[2rem] md:leading-tight">
           {title}
         </h1>
-        <p
-          role="status"
-          className="mt-1 min-h-5 text-xs sm:text-sm text-support"
-        >
-          {status}
-        </p>
+        {status && (
+          <p
+            role="status"
+            className="mt-1 min-h-5 text-xs sm:text-sm text-support"
+          >
+            {status}
+          </p>
+        )}
       </div>
       {children}
     </>,
