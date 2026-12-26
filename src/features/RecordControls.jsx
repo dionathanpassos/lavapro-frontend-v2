@@ -24,12 +24,12 @@ export function Toolbar({
         <label className="text-sm font-bold" htmlFor="search-record">
           {label}
         </label>
-        <div className="mt-1 flex items-center rounded-control border border-support pl-3 focus-within:ring-2 focus-within:ring-primary">
+        <div className="mt-1 flex items-center rounded-control border border-support pl-3 focus-within:border-primary focus-within:ring-1 focus-within:ring-primary forced-colors:focus-within:outline">
           <Search size={18} className="shrink-0 text-support" />
           <input
             id="search-record"
             ref={input}
-            className="h-11 min-w-0 flex-1 rounded-r-control bg-transparent px-2 placeholder:text-support focus-visible:outline-none"
+            className="h-11 min-w-0 flex-1 rounded-r-control bg-transparent px-2 placeholder:text-support focus:outline-0"
             placeholder={placeholder}
             value={term}
             onChange={(e) => change(e.target.value)}

@@ -155,6 +155,7 @@ export function Customers() {
               order={(sort) => apply(term, sort)}
             >
               <option value="">Mais recentes</option>
+              <option value="createdAt,ASC">Mais antigos</option>
               <option value="name,ASC">Nome (A–Z)</option>
               <option value="name,DESC">Nome (Z–A)</option>
               <option value="phone,ASC">Telefone crescente</option>
