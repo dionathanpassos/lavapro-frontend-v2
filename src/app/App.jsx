@@ -7,6 +7,7 @@ import { Access } from "../features/auth/Access";
 import { AppLayout } from "./layout/AppLayout";
 import { Dashboard } from "../features/dashboard/Dashboard";
 import { Customers } from "../features/customers/Customers";
+import { Vehicles } from "../features/vehicles/Vehicles";
 const client = new QueryClient();
 const sessionKey = "lavapro.token";
 
@@ -55,6 +56,7 @@ export function App() {
               element={<AppLayout token={token} setToken={setToken} />}
             >
               <Route path="dashboard" element={<Dashboard />} />
+              <Route path="vehicles/:id?" element={<Vehicles />} />
               <Route path="customers/:id?" element={<Customers />} />
             </Route>
             <Route
