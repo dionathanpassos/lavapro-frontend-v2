@@ -29,7 +29,7 @@ const path = "/api/vehicles";
 const headers = (token) => ({ Authorization: "Bearer " + token });
 
 /** Consulta uma página ou uma única ficha, cancelando buscas obsoletas. */
-export async function getVehicles(token, id, { number, term }, signal) {
+export async function getVehicles(token, id, { number, term, sort }, signal) {
   const params = new URLSearchParams({ page: String(number), size: "10" });
   if (term)
     params.set(
@@ -38,6 +38,7 @@ export async function getVehicles(token, id, { number, term }, signal) {
         ? phoneDigits(term)
         : term,
     );
+  if (sort) params.set("sort", sort);
   const url = id ? path + "/" + encodeURIComponent(id) : path + "?" + params;
   return (id ? vehicle : page).parse(
     await http(url, { headers: headers(token), signal }),

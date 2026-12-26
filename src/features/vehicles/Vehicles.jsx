@@ -13,7 +13,11 @@ export function Vehicles() {
   const { id } = useParams();
   const navigate = useNavigate();
   const { toast, confirmRemoval } = useFeedback();
-  const [filters, setFilters] = useState({ term: "", number: 0 });
+  const [filters, setFilters] = useState({
+    term: "",
+    number: 0,
+    sort: "createdAt,DESC",
+  });
   const [term, change] = useState("");
   const [editor, edit] = useState(null);
 
@@ -60,9 +64,9 @@ export function Vehicles() {
       number: Math.max(0, list.data.totalPages - 1),
     }));
   }
-  function apply(value) {
+  function apply(value, sort = filters.sort) {
     change(value);
-    setFilters({ term: value.trim(), number: 0 });
+    setFilters({ term: value.trim(), number: 0, sort });
     window.scrollTo({ top: 0, behavior: "instant" });
   }
   function remember(event) {
@@ -147,7 +151,18 @@ export function Vehicles() {
               term={term}
               change={change}
               apply={apply}
-            />
+              sort={filters.sort}
+              order={(sort) => apply(term, sort)}
+            >
+              <option value="createdAt,DESC">Mais recentes</option>
+              <option value="createdAt,ASC">Mais antigos</option>
+              <option value="brand,ASC">Marca (A–Z)</option>
+              <option value="brand,DESC">Marca (Z–A)</option>
+              <option value="model,ASC">Modelo (A–Z)</option>
+              <option value="model,DESC">Modelo (Z–A)</option>
+              <option value="plate,ASC">Placa (A–Z)</option>
+              <option value="plate,DESC">Placa (Z–A)</option>
+            </Toolbar>
             {busy || list.isError ? (
               <Pending query={waiting ? {} : list} />
             ) : list.data.content.length ? (
