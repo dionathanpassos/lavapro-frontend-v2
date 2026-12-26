@@ -1,72 +1,13 @@
+import { Toolbar, Pending } from "../RecordControls";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { Plus, Search, X } from "lucide-react";
+import { Plus, X } from "lucide-react";
 import { HeaderContent } from "../../app/layout/Header";
 import { useFeedback } from "../../components/Feedback";
 import { formatPhone } from "../../lib/format";
 import { CustomerForm } from "./CustomerForm";
-import { Pending, Profile, Results } from "./CustomerViews";
+import { Profile, Results } from "./CustomerViews";
 import { useCustomers } from "./useCustomers";
-
-function Toolbar({ term, change, apply, sort, order }) {
-  const input = useRef(null);
-  return (
-    <div className="sticky top-[60px] z-10 flex flex-col gap-2 rounded-t-card border-b border-border bg-surface p-3 md:flex-row md:items-end md:gap-4 md:p-5 lg:top-0">
-      <form
-        role="search"
-        className="flex-1"
-        onSubmit={(e) => {
-          e.preventDefault();
-          apply(term);
-        }}
-      >
-        <label className="text-sm font-bold" htmlFor="search-client">
-          Buscar cliente
-        </label>
-        <div className="mt-1 flex items-center rounded-control border border-support pl-3 focus-within:ring-2 focus-within:ring-primary">
-          <Search size={18} className="shrink-0 text-support" />
-          <input
-            id="search-client"
-            ref={input}
-            className="h-11 min-w-0 flex-1 rounded-r-control bg-transparent px-2 placeholder:text-support focus-visible:outline-none"
-            placeholder="Nome, telefone ou placa"
-            value={term}
-            onChange={(e) => change(e.target.value)}
-          />
-          {term && (
-            <button
-              type="button"
-              aria-label="Limpar busca"
-              className="grid size-11 place-items-center hover:text-primary"
-              onClick={() => {
-                apply("");
-                input.current.focus();
-              }}
-            >
-              <X size={18} />
-            </button>
-          )}
-        </div>
-      </form>
-      <label className="flex items-center gap-2 text-sm font-bold md:block">
-        <span>
-          Ordenar<span className="hidden md:inline"> por</span>
-        </span>
-        <select
-          value={sort}
-          onChange={(e) => order(e.target.value)}
-          className="block h-11 min-w-0 flex-1 rounded-control border border-border bg-surface px-2 hover:border-primary md:mt-1"
-        >
-          <option value="">Mais recentes</option>
-          <option value="name,ASC">Nome (A–Z)</option>
-          <option value="name,DESC">Nome (Z–A)</option>
-          <option value="phone,ASC">Telefone crescente</option>
-          <option value="phone,DESC">Telefone decrescente</option>
-        </select>
-      </label>
-    </div>
-  );
-}
 
 export function Customers() {
   const { id } = useParams();
@@ -97,7 +38,7 @@ export function Customers() {
       window.scrollTo({ top: position, behavior: "instant" });
       (
         document.getElementById(link) ??
-        document.getElementById("search-client")
+        document.getElementById("search-record")
       )?.focus({ preventScroll: true });
       origin.current = null;
     }
@@ -205,12 +146,20 @@ export function Customers() {
           )}
           <section className="rounded-card border border-border bg-surface">
             <Toolbar
+              label="Buscar cliente"
+              placeholder="Nome, telefone ou placa"
               term={term}
               change={change}
               apply={apply}
               sort={filters.sort}
               order={(sort) => apply(term, sort)}
-            />
+            >
+              <option value="">Mais recentes</option>
+              <option value="name,ASC">Nome (A–Z)</option>
+              <option value="name,DESC">Nome (Z–A)</option>
+              <option value="phone,ASC">Telefone crescente</option>
+              <option value="phone,DESC">Telefone decrescente</option>
+            </Toolbar>
             {busy || list.isError ? (
               <Pending query={waiting ? {} : list} />
             ) : list.data.content.length ? (
