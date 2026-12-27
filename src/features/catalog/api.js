@@ -53,7 +53,7 @@ export async function changeCatalog(token, { id, values, active }) {
     return;
   }
   await http(url, {
-    method: id == null ? "POST" : "PUT",
+    method: id == null ? "POST" : "PATCH",
     headers: headers(token),
     json: { ...values, price: values.price / 100 },
   });
