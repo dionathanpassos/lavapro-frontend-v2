@@ -9,13 +9,17 @@ export function Toolbar({
   apply,
   sort,
   order,
+  filters,
+  reset,
 }) {
   const input = useRef(null);
   return (
-    <div className="sticky top-[60px] z-10 flex flex-col gap-2 rounded-t-card border-b border-border bg-surface p-3 md:flex-row md:items-end md:gap-4 md:p-5 lg:top-0">
+    <div
+      className={`rounded-t-card border-b border-border bg-surface p-3 gap-2 md:gap-4 md:p-5 ${filters ? "grid grid-cols-2 items-end sm:grid-cols-4 xl:grid-cols-[minmax(0,1fr)_auto_auto_auto_auto]" : "sticky top-[60px] z-10 flex flex-col md:flex-row md:items-end lg:top-0"}`}
+    >
       <form
         role="search"
-        className="flex-1"
+        className={filters ? "col-span-full min-w-0 xl:col-span-1" : "flex-1"}
         onSubmit={(e) => {
           e.preventDefault();
           apply(term);
@@ -49,19 +53,31 @@ export function Toolbar({
           )}
         </div>
       </form>
+      {filters}
       {children && (
-        <label className="flex items-center gap-2 text-sm font-bold md:block">
+        <label
+          className={
+            filters
+              ? "block min-w-0 text-sm font-bold"
+              : "flex items-center gap-2 text-sm font-bold md:block"
+          }
+        >
           <span>
             Ordenar<span className="hidden md:inline"> por</span>
           </span>
           <select
             value={sort}
             onChange={(e) => order(e.target.value)}
-            className="block h-11 min-w-0 flex-1 rounded-control border border-border bg-surface px-2 hover:border-primary md:mt-1"
+            className={`block h-11 min-w-0 flex-1 rounded-control border border-border bg-surface px-2 hover:border-primary ${filters ? "mt-1 w-full" : "md:mt-1"}`}
           >
             {children}
           </select>
         </label>
+      )}
+      {reset && (
+        <button className="customer-btn" onClick={reset}>
+          Limpar filtros
+        </button>
       )}
     </div>
   );
@@ -135,11 +151,16 @@ export function Badge({ record }) {
   ) : null;
 }
 
-export function Pagination({ data, page, label = "cliente" }) {
+export function Pagination({
+  data,
+  page,
+  label = "cliente",
+  plural = label + "s",
+}) {
   return (
     <footer className="flex flex-wrap items-center justify-between gap-2 p-3 text-xs text-support md:px-5">
       <span>
-        {data.totalElements} {data.totalElements === 1 ? label : label + "s"}
+        {data.totalElements} {data.totalElements === 1 ? label : plural}
       </span>
       <nav
         aria-label="Paginação"
