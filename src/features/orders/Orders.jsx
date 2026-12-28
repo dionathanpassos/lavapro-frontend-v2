@@ -1,0 +1,386 @@
+import { useEffect, useRef, useState } from "react";
+import { Link, useNavigate, useParams } from "react-router-dom";
+import { Plus } from "lucide-react";
+import { HeaderContent } from "../../app/layout/Header";
+import { useFeedback } from "../../components/Feedback";
+import { useRecords } from "../useRecords";
+import { Toolbar, Pagination, Pending } from "../RecordControls";
+import { VehicleForm } from "../vehicles/VehicleForm";
+import { getOrders, changeOrder } from "./api";
+import {
+  Stage,
+  Next,
+  date,
+  total,
+  stages,
+  field,
+  Modal,
+  Picker,
+} from "./controls";
+import { Detail } from "./Detail";
+const initial = { number: 0, term: "", status: "", startDate: "", endDate: "" };
+const base = "/service-orders";
+
+/** Serializa envios e sincroniza a consulta atual sem repetir mutações. */
+function useOperations(query, mutation) {
+  const navigate = useNavigate();
+  const { toast, confirmRemoval } = useFeedback();
+  const lock = useRef(false);
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState(null);
+  const [uncertain, setUncertain] = useState(false);
+  async function run(input, message, prompt, label) {
+    if (lock.current || uncertain) return;
+    lock.current = true;
+    setPending(true);
+    setError(null);
+    try {
+      if (prompt && !(await confirmRemoval(prompt, label))) return;
+      const result = await mutation.mutateAsync(input);
+      if (input.action === "cancelOrder") navigate(base, { replace: true });
+      else if (input.action !== "open") await query.refetch();
+      toast(message);
+      return result ?? true;
+    } catch (e) {
+      const unknown = !e.status || e.status >= 500 || e.status === 408;
+      const text = unknown
+        ? "Resultado incerto. Confira os registros antes de repetir."
+        : e.data?.fieldErrors?.observations ||
+          e.data?.message ||
+          "Não foi possível concluir. Tente novamente.";
+      setError({ text, fields: e.data?.fieldErrors, status: e.status });
+      if (input.action === "open" && e.status === 404) input.resetVehicle();
+      if (unknown) {
+        setUncertain(true);
+        await query.refetch();
+      }
+      toast(text, "error");
+    } finally {
+      lock.current = false;
+      setPending(false);
+    }
+  }
+  return {
+    run,
+    busy: pending || uncertain || query.isFetching,
+    error,
+    clear: () => setError(null),
+    notice: uncertain ? (
+      <div className="space-y-2 rounded-control bg-canvas p-3" role="alert">
+        Resultado incerto. Confira os registros atualizados antes de repetir.{" "}
+        <button
+          className="customer-btn"
+          onClick={async () => {
+            if ((await query.refetch()).isSuccess) {
+              setUncertain(false);
+              setError(null);
+            }
+          }}
+        >
+          Atualizar e conferir
+        </button>
+      </div>
+    ) : null,
+  };
+}
+
+function OpenOrder({ ops, close, mutation }) {
+  const [vehicle, select] = useState(null);
+  const [creating, create] = useState(false);
+  const [observations, set] = useState("");
+  const navigate = useNavigate();
+  const error = ops.error;
+  return (
+    <Modal title="Nova OS" close={close} busy={mutation.isPending}>
+      {vehicle ? (
+        <div>
+          <strong>{vehicle.plate}</strong> ·{" "}
+          {[vehicle.model, vehicle.color, vehicle.customer.name]
+            .filter(Boolean)
+            .join(" · ")}{" "}
+          <button
+            className="customer-btn"
+            disabled={ops.busy}
+            onClick={() => select(null)}
+          >
+            Trocar
+          </button>
+        </div>
+      ) : (
+        <Picker
+          vehicle
+          choose={(v) => {
+            select(v);
+            ops.clear();
+          }}
+          create={() => create(true)}
+          disabled={ops.busy}
+        />
+      )}
+      {error && (
+        <p role="alert" className="text-danger">
+          {error.status === 404
+            ? "Veículo não encontrado. Escolha outro veículo."
+            : (error.fields?.vehicleId ?? error.text)}
+        </p>
+      )}
+      <label className="block text-sm font-bold">
+        Observações (opcional)
+        <textarea
+          className={field}
+          rows={3}
+          value={observations}
+          disabled={ops.busy}
+          onChange={(e) => set(e.target.value)}
+        />
+      </label>
+      {error?.fields?.observations && (
+        <p role="alert" className="text-danger">
+          {error.fields.observations}
+        </p>
+      )}
+      {ops.notice}
+      <button
+        className="action w-full disabled:opacity-50"
+        disabled={!vehicle || ops.busy}
+        onClick={async () => {
+          const result = await ops.run(
+            {
+              action: "open",
+              resetVehicle: () => select(null),
+              values: { vehicleId: vehicle.id, observations },
+            },
+            "OS aberta",
+          );
+          if (result) {
+            close();
+            navigate(base + "/" + result.id);
+          }
+        }}
+      >
+        Abrir OS
+      </button>
+      {creating && (
+        <VehicleForm
+          editor={{}}
+          close={() => create(false)}
+          save={async ({ values }) => {
+            const v = await mutation.mutateAsync({ action: "vehicle", values });
+            select(v);
+            create(false);
+            ops.clear();
+          }}
+        />
+      )}
+    </Modal>
+  );
+}
+function List({ data, ops, page, remember }) {
+  return (
+    <>
+      <table className="customer-table">
+        <thead>
+          <tr>
+            {[
+              "Veículo",
+              "OS / Abertura",
+              "Cliente",
+              "Etapa",
+              "Total",
+              "Ação",
+            ].map((t) => (
+              <th key={t}>{t}</th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {data.content.map((o) => {
+            const v = o.vehicle;
+            const link = {
+              to: base + "/" + o.id,
+              onClick: remember,
+              className:
+                "inline-flex min-h-11 items-center font-extrabold text-primary hover:underline",
+            };
+            return (
+              <tr key={o.id} className="flex-wrap">
+                <td className="w-full md:w-auto">
+                  <div className="flex items-center justify-between gap-2">
+                    <Link {...link}>{v.plate}</Link>
+                    <span className="md:hidden">
+                      <Stage o={o} />
+                    </span>
+                  </div>
+                  <span>{v.model}</span>
+                  <span className="md:hidden">
+                    {" "}
+                    · {v.customer.name} · <Link {...link}>OS #{o.id}</Link>
+                  </span>
+                </td>
+                <td className="hidden md:table-cell">
+                  <Link {...link}>#{o.id}</Link>
+                  <span className="block text-xs text-support">
+                    {date(o.createdAt)}
+                  </span>
+                </td>
+                <td className="hidden md:table-cell">{v.customer.name}</td>
+                <td className="hidden md:table-cell">
+                  <Stage o={o} />
+                </td>
+                <td className="font-bold">
+                  {total(o)}
+                  {o.isPaid === true && (
+                    <span className="block text-xs text-success">Pago</span>
+                  )}
+                </td>
+                <td>
+                  <Next o={o} ops={ops} />
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+      <Pagination data={data} page={page} label="OS" plural="OS" />
+    </>
+  );
+}
+export function Orders() {
+  const { id } = useParams();
+  const [filters, set] = useState(initial);
+  const [term, change] = useState("");
+  const [open, show] = useState(false);
+  const position = useRef(null);
+  const invalid =
+    filters.startDate && filters.endDate && filters.startDate > filters.endDate;
+  const { list, profile, mutation } = useRecords(
+    id,
+    filters,
+    getOrders,
+    changeOrder,
+    { autoRefresh: false, listEnabled: !invalid },
+  );
+  const ops = useOperations(id ? profile : list, mutation);
+  const waiting = term.trim() !== filters.term;
+  useEffect(() => {
+    if (!waiting) return;
+    const timer = setTimeout(
+      () => set((prev) => ({ ...prev, term: term.trim(), number: 0 })),
+      300,
+    );
+    return () => clearTimeout(timer);
+  }, [waiting, term]);
+  useEffect(() => {
+    if (id) window.scrollTo(0, 0);
+    else if (position.current != null && list.data) {
+      window.scrollTo(0, position.current);
+      position.current = null;
+    }
+  }, [id, list.data]);
+  function apply(value, patch = {}) {
+    change(value);
+    set({ ...filters, term: value.trim(), number: 0, ...patch });
+    window.scrollTo(0, 0);
+  }
+  return (
+    <>
+      <HeaderContent
+        section="Operação"
+        title={id ? "OS #" + id : "Ordens de serviço"}
+      >
+        {!id && (
+          <button
+            className="action"
+            onClick={() => {
+              ops.clear();
+              show(true);
+            }}
+          >
+            <Plus size={16} />
+            Nova OS
+          </button>
+        )}
+      </HeaderContent>
+      {ops.notice}
+      {id ? (
+        <>
+          <Link className="customer-btn" to={base}>
+            Voltar à lista
+          </Link>
+          {profile.isPending || profile.isError ? (
+            <Pending query={profile} detail label="Ordem de serviço" />
+          ) : (
+            <Detail
+              key={id}
+              o={profile.data}
+              ops={ops}
+              refresh={profile.refetch}
+            />
+          )}
+        </>
+      ) : (
+        <section className="rounded-card border border-border bg-surface">
+          <Toolbar
+            label="Buscar OS"
+            placeholder="Nome ou placa"
+            term={term}
+            change={change}
+            apply={apply}
+            reset={() => apply("", initial)}
+            filters={
+              <>
+                <label className="min-w-0 text-sm font-bold">
+                  Etapa
+                  <select
+                    className={field}
+                    value={filters.status}
+                    onChange={(e) => apply(term, { status: e.target.value })}
+                  >
+                    <option value="">Todas</option>
+                    {Object.entries(stages).map(([k, v]) => (
+                      <option key={k} value={k}>
+                        {v}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                {["startDate", "endDate"].map((key, i) => (
+                  <label key={key} className="min-w-0 text-sm font-bold">
+                    {i ? "Até" : "Abertura de"}
+                    <input
+                      type="date"
+                      className={field + " px-1 text-sm"}
+                      value={filters[key]}
+                      onChange={(e) => apply(term, { [key]: e.target.value })}
+                    />
+                  </label>
+                ))}
+              </>
+            }
+          />
+          {invalid ? (
+            <p role="alert" className="p-4 text-danger">
+              A data final deve ser igual ou posterior à inicial.
+            </p>
+          ) : waiting || list.isPending || list.isError ? (
+            <Pending query={waiting ? {} : list} />
+          ) : list.data.content.length ? (
+            <List
+              data={list.data}
+              ops={ops}
+              remember={() => (position.current = window.scrollY)}
+              page={(number) => apply(term, { number })}
+            />
+          ) : (
+            <p className="p-6 text-center" role="status">
+              Nenhuma OS encontrada.
+            </p>
+          )}
+        </section>
+      )}
+      {open && (
+        <OpenOrder ops={ops} mutation={mutation} close={() => show(false)} />
+      )}
+    </>
+  );
+}

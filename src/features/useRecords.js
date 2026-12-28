@@ -3,7 +3,13 @@ import { useOutletContext } from "react-router-dom";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 
 /** Isola o cache na sessão da tela e atualiza lista e ficha após gravações. */
-export function useRecords(id, filters, load, change) {
+export function useRecords(
+  id,
+  filters,
+  load,
+  change,
+  { autoRefresh = true, listEnabled = true } = {},
+) {
   const { token, logout } = useOutletContext();
   const scope = useId();
   const client = useQueryClient();
@@ -11,7 +17,7 @@ export function useRecords(id, filters, load, change) {
   const list = useQuery({
     ...options,
     queryKey: [scope, "list", filters],
-    enabled: !id,
+    enabled: !id && listEnabled,
     queryFn: ({ signal }) => load(token, null, filters, signal),
   });
   const profile = useQuery({
@@ -23,6 +29,7 @@ export function useRecords(id, filters, load, change) {
   const mutation = useMutation({
     mutationFn: (input) => change(token, input),
     onSuccess: (_, input) => {
+      if (!autoRefresh) return;
       client.invalidateQueries({ queryKey: [scope, "list"] });
       if (input.values && input.id != null)
         client.invalidateQueries({

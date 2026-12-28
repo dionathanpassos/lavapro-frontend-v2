@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import { NavLink, useLocation } from "react-router-dom";
 import {
   Package,
+  ClipboardList,
   CarFront,
   Users,
   LayoutDashboard,
@@ -63,6 +64,13 @@ function Navigation({ onLogout, onClose }) {
           className="flex border-l-[3px] border-transparent items-center gap-3 rounded-control p-3 text-sm font-bold hover:bg-sidebar-active aria-[current=page]:border-accent aria-[current=page]:bg-sidebar-active"
         >
           <Package size={18} aria-hidden /> Produtos e serviços
+        </NavLink>
+        <NavLink
+          to="/service-orders"
+          onClick={onClose}
+          className="flex border-l-[3px] border-transparent items-center gap-3 rounded-control p-3 text-sm font-bold hover:bg-sidebar-active aria-[current=page]:border-accent aria-[current=page]:bg-sidebar-active"
+        >
+          <ClipboardList size={18} aria-hidden /> Ordens de serviço
         </NavLink>
       </nav>
       <div className="mt-auto pt-6">

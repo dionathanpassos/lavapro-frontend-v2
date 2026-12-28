@@ -7,6 +7,7 @@ import { Access } from "../features/auth/Access";
 import { AppLayout } from "./layout/AppLayout";
 import { Dashboard } from "../features/dashboard/Dashboard";
 import { Customers } from "../features/customers/Customers";
+import { Orders } from "../features/orders/Orders";
 import { Catalog } from "../features/catalog/Catalog";
 import { Vehicles } from "../features/vehicles/Vehicles";
 const client = new QueryClient();
@@ -58,6 +59,7 @@ export function App() {
             >
               <Route path="dashboard" element={<Dashboard />} />
               <Route path="service-catalogs/:id?" element={<Catalog />} />
+              <Route path="service-orders/:id?" element={<Orders />} />
               <Route path="vehicles/:id?" element={<Vehicles />} />
               <Route path="customers/:id?" element={<Customers />} />
             </Route>
