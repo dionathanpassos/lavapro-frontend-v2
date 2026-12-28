@@ -8,13 +8,6 @@ import { getCatalog } from "../catalog/api";
 import { getVehicles } from "../vehicles/api";
 import { formatMoney } from "../../lib/format";
 
-export const stages = {
-  WAITING: "Aguardando",
-  IN_PROGRESS: "Em andamento",
-  READY: "Pronta",
-  DELIVERED: "Entregue",
-  CANCELLED: "Cancelada",
-};
 export const date = (value) =>
   new Date(value).toLocaleString("pt-BR", {
     dateStyle: "short",
@@ -26,13 +19,6 @@ export const card =
   "rounded-card border border-border bg-surface p-4 sm:p-5 space-y-4 min-w-0";
 export const field =
   "block mt-1 rounded-control bg-surface border border-support min-h-11 w-full min-w-0 px-2 text-base font-medium";
-export function Stage({ o }) {
-  return (
-    <span className="inline-flex rounded-full bg-canvas px-3 py-1 text-xs font-bold text-heading">
-      {o.deletedAt ? "Cancelada" : (stages[o.status] ?? o.status)}
-    </span>
-  );
-}
 export function Next({ o, ops, primary = false }) {
   const next = {
     WAITING: ["start", "Iniciar"],

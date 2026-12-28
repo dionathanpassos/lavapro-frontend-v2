@@ -75,7 +75,12 @@ export function Toolbar({
         </label>
       )}
       {reset && (
-        <button className="customer-btn" onClick={reset}>
+        <button
+          className={
+            children ? "customer-btn" : "customer-btn max-sm:col-span-full"
+          }
+          onClick={reset}
+        >
           Limpar filtros
         </button>
       )}

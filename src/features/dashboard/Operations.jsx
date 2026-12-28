@@ -2,11 +2,11 @@ import { Card } from "../../components/Controls";
 import { formatMoney } from "../../lib/format";
 
 const statuses = [
-  ["waiting", "Aguardando", "var(--color-accent)"],
-  ["inProgress", "Em andamento", "var(--color-sidebar)"],
-  ["ready", "Prontas", "var(--color-success)"],
-  ["delivered", "Entregues", "var(--color-delivered)"],
-  ["canceled", "Canceladas", "var(--color-danger)"],
+  ["waiting", "Aguardando", "var(--order-waiting)"],
+  ["inProgress", "Em andamento", "var(--order-progress)"],
+  ["ready", "Prontas", "var(--order-ready)"],
+  ["delivered", "Entregues", "var(--order-delivered)"],
+  ["canceled", "Canceladas", "var(--order-cancelled)"],
 ];
 const percent = new Intl.NumberFormat("pt-BR", {
   style: "percent",

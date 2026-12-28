@@ -1,18 +1,10 @@
+import { Stage } from "../../components/OrderStage";
 import { useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { formatMoney, formatPhone } from "../../lib/format";
-import {
-  card,
-  field,
-  date,
-  total,
-  Stage,
-  Next,
-  Modal,
-  Picker,
-} from "./controls";
+import { card, field, date, total, Next, Modal, Picker } from "./controls";
 const methods = {
   PIX: "Pix",
   CASH: "Dinheiro",

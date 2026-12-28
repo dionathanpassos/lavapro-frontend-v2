@@ -21,6 +21,7 @@ const recentOrder = z.object({
   id: z.int(),
   createdAt: z.iso.datetime({ local: true, offset: true }),
   status: z.string().trim().min(1),
+  deletedAt: z.string().nullish(),
   totalAmount: cents.nullish(),
   vehicle: z
     .object({

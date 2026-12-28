@@ -1,3 +1,4 @@
+import { Stage, stages } from "../../components/OrderStage";
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { Plus } from "lucide-react";
@@ -7,16 +8,7 @@ import { useRecords } from "../useRecords";
 import { Toolbar, Pagination, Pending } from "../RecordControls";
 import { VehicleForm } from "../vehicles/VehicleForm";
 import { getOrders, changeOrder } from "./api";
-import {
-  Stage,
-  Next,
-  date,
-  total,
-  stages,
-  field,
-  Modal,
-  Picker,
-} from "./controls";
+import { Next, date, total, field, Modal, Picker } from "./controls";
 import { Detail } from "./Detail";
 const initial = { number: 0, term: "", status: "", startDate: "", endDate: "" };
 const base = "/service-orders";
@@ -178,14 +170,14 @@ function OpenOrder({ ops, close, mutation }) {
 function List({ data, ops, page, remember }) {
   return (
     <>
-      <table className="customer-table">
+      <table className="customer-table md:[&_td]:px-2 md:[&_th]:px-2 xl:[&_td]:px-4 xl:[&_th]:px-4">
         <thead>
           <tr>
             {[
               "Veículo",
-              "OS / Abertura",
+              "Status",
               "Cliente",
-              "Etapa",
+              "OS / Abertura",
               "Total",
               "Ação",
             ].map((t) => (
@@ -205,32 +197,38 @@ function List({ data, ops, page, remember }) {
             return (
               <tr key={o.id} className="flex-wrap">
                 <td className="w-full md:w-auto">
-                  <div className="flex items-center justify-between gap-2">
-                    <Link {...link}>{v.plate}</Link>
+                  <div className="flex flex-wrap items-center justify-between gap-x-2">
+                    <Link {...link}>
+                      <strong className="whitespace-nowrap text-base font-extrabold">
+                        {v.plate}
+                      </strong>
+                    </Link>
                     <span className="md:hidden">
                       <Stage o={o} />
                     </span>
                   </div>
-                  <span>{v.model}</span>
+                  <span className="md:block">{v.model}</span>
                   <span className="md:hidden">
                     {" "}
                     · {v.customer.name} · <Link {...link}>OS #{o.id}</Link>
                   </span>
                 </td>
                 <td className="hidden md:table-cell">
+                  <Stage o={o} />
+                </td>
+                <td className="hidden md:table-cell">{v.customer.name}</td>
+                <td className="hidden md:table-cell">
                   <Link {...link}>#{o.id}</Link>
                   <span className="block text-xs text-support">
                     {date(o.createdAt)}
                   </span>
                 </td>
-                <td className="hidden md:table-cell">{v.customer.name}</td>
-                <td className="hidden md:table-cell">
-                  <Stage o={o} />
-                </td>
                 <td className="font-bold">
                   {total(o)}
                   {o.isPaid === true && (
-                    <span className="block text-xs text-success">Pago</span>
+                    <span className="block text-xs font-medium text-success">
+                      Pago
+                    </span>
                   )}
                 </td>
                 <td>
@@ -329,7 +327,7 @@ export function Orders() {
             reset={() => apply("", initial)}
             filters={
               <>
-                <label className="min-w-0 text-sm font-bold">
+                <label className="col-span-full min-w-0 text-sm font-bold sm:col-span-1">
                   Etapa
                   <select
                     className={field}
@@ -339,7 +337,7 @@ export function Orders() {
                     <option value="">Todas</option>
                     {Object.entries(stages).map(([k, v]) => (
                       <option key={k} value={k}>
-                        {v}
+                        {k === "READY" ? "Pronta" : v}
                       </option>
                     ))}
                   </select>

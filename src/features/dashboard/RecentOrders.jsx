@@ -1,3 +1,4 @@
+import { Stage } from "../../components/OrderStage";
 import { Card } from "../../components/Controls";
 import { formatMoney } from "../../lib/format";
 
@@ -5,23 +6,11 @@ const dateTime = new Intl.DateTimeFormat("pt-BR", {
   dateStyle: "short",
   timeStyle: "short",
 });
-const statuses = new Map([
-  ["WAITING", ["Aguardando", "bg-canvas text-heading"]],
-  ["IN_PROGRESS", ["Em andamento", "bg-peach text-primary"]],
-  ["READY", ["Pronta", "bg-canvas text-success"]],
-  ["DELIVERED", ["Entregue", "bg-canvas text-support"]],
-  ["CANCELED", ["Cancelada", "bg-canvas text-danger"]],
-]);
-
 function OrderRow({ order }) {
-  const { id, createdAt, vehicle, status, totalAmount } = order;
-  const [label, tone] = statuses.get(status) ?? [
-    status,
-    "bg-canvas text-heading",
-  ];
+  const { id, createdAt, vehicle, totalAmount } = order;
   const car = [vehicle?.model, vehicle?.plate].filter(Boolean).join(" · ");
   return (
-    <li className="order-columns grid grid-cols-[1fr_auto] items-center gap-2 py-3 text-sm [overflow-wrap:anywhere]">
+    <li className="order-columns grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 py-3 text-sm [overflow-wrap:anywhere]">
       <strong className="text-heading">
         <span className="sr-only">OS </span>#{id}
       </strong>
@@ -37,13 +26,7 @@ function OrderRow({ order }) {
           {vehicle?.customer?.name || "Cliente não informado"}
         </p>
       </div>
-      <span
-        className={
-          "w-fit max-w-full rounded-full px-2 py-1 text-xs font-bold " + tone
-        }
-      >
-        {label}
-      </span>
+      <Stage o={order} />
       <strong className="text-right">
         {totalAmount == null ? (
           <span aria-label="Valor não informado" role="img">
