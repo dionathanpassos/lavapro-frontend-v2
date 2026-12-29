@@ -59,12 +59,12 @@ const headers = (token) => ({ Authorization: "Bearer " + token });
 export async function getOrders(
   token,
   id,
-  { number, term, status, startDate, endDate },
+  { number, term, status, startDate, endDate, size = 10 },
   signal,
 ) {
   const params = new URLSearchParams({
     page: String(number),
-    size: "10",
+    size: String(size),
     sort: "createdAt,DESC",
   });
   for (const [key, value] of Object.entries({

@@ -1,3 +1,4 @@
+import { MobileFilters, useMobileOrders } from "./MobileFilters";
 import { Stage, stages } from "../../components/OrderStage";
 import { Fragment, useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
@@ -18,6 +19,7 @@ const base = "/service-orders";
 function useOperations(query, mutation) {
   const navigate = useNavigate();
   const { toast, confirmRemoval } = useFeedback();
+  const [revision, refreshCounts] = useState(0);
   const lock = useRef(false);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState(null);
@@ -30,6 +32,7 @@ function useOperations(query, mutation) {
     try {
       if (prompt && !(await confirmRemoval(prompt, label))) return;
       const result = await mutation.mutateAsync(input);
+      refreshCounts((n) => n + 1);
       if (input.action === "cancelOrder") navigate(base, { replace: true });
       else if (input.action !== "open") {
         const result = await query.refetch();
@@ -56,6 +59,7 @@ function useOperations(query, mutation) {
       setError({ text, fields: e.data?.fieldErrors, status: e.status });
       if (input.action === "open" && e.status === 404) input.resetVehicle();
       if (unknown) {
+        refreshCounts((n) => n + 1);
         setUncertain(true);
         await query.refetch();
       }
@@ -67,6 +71,7 @@ function useOperations(query, mutation) {
   }
   return {
     run,
+    revision,
     busy: pending || uncertain || query.isFetching,
     error,
     clear: () => setError(null),
@@ -353,6 +358,7 @@ function List({ data, ops, page, remember }) {
 }
 export function Orders() {
   const { id } = useParams();
+  const mobile = useMobileOrders();
   const [filters, set] = useState(initial);
   const [term, change] = useState("");
   const [open, show] = useState(false);
@@ -456,45 +462,62 @@ export function Orders() {
           )}
         </>
       ) : (
-        <section className="rounded-card border border-border bg-surface max-md:border-transparent max-md:bg-canvas max-md:[&>div:first-child]:rounded-card max-md:[&>div:first-child]:border max-md:[&>div:first-child]:border-border">
-          <Toolbar
-            label="Buscar OS"
-            placeholder="Nome ou placa"
-            term={term}
-            change={change}
-            apply={apply}
-            reset={() => apply("", initial)}
-            filters={
-              <>
-                <label className="col-span-full min-w-0 text-sm font-bold sm:col-span-1">
-                  Etapa
-                  <select
-                    className={field}
-                    value={filters.status}
-                    onChange={(e) => apply(term, { status: e.target.value })}
-                  >
-                    <option value="">Todas</option>
-                    {Object.entries(stages).map(([k, v]) => (
-                      <option key={k} value={k}>
-                        {k === "READY" ? "Pronta" : v}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-                {["startDate", "endDate"].map((key, i) => (
-                  <label key={key} className="min-w-0 text-sm font-bold">
-                    {i ? "Até" : "Abertura de"}
-                    <input
-                      type="date"
-                      className={field + " px-1 text-sm"}
-                      value={filters[key]}
-                      onChange={(e) => apply(term, { [key]: e.target.value })}
-                    />
+        <section className="rounded-card border border-border bg-surface max-md:border-transparent max-md:bg-canvas">
+          {mobile ? (
+            <MobileFilters
+              filters={filters}
+              term={term}
+              change={change}
+              apply={apply}
+              list={list}
+              revision={ops.revision}
+              paused={!!invalid || waiting}
+            />
+          ) : (
+            <Toolbar
+              label="Buscar OS"
+              placeholder="Nome ou placa"
+              term={term}
+              change={change}
+              apply={apply}
+              reset={() => apply("", initial)}
+              filters={
+                <>
+                  <label className="col-span-full min-w-0 text-sm font-bold sm:col-span-1">
+                    Etapa
+                    <select
+                      className={field}
+                      value={filters.status}
+                      onChange={(e) => apply(term, { status: e.target.value })}
+                    >
+                      <option value="">Todas</option>
+                      {Object.entries(stages).map(([k, v]) => (
+                        <option key={k} value={k}>
+                          {k === "READY" ? "Pronta" : v}
+                        </option>
+                      ))}
+                    </select>
                   </label>
-                ))}
-              </>
-            }
-          />
+                  {["startDate", "endDate"].map((key, i) => (
+                    <label key={key} className="min-w-0 text-sm font-bold">
+                      {i ? "Até" : "Abertura de"}
+                      <input
+                        type="date"
+                        className={field + " px-1 text-sm"}
+                        value={filters[key]}
+                        onChange={(e) =>
+                          apply(term, {
+                            [key]: e.target.value,
+                            period: "custom",
+                          })
+                        }
+                      />
+                    </label>
+                  ))}
+                </>
+              }
+            />
+          )}
           {invalid ? (
             <p role="alert" className="p-4 text-danger">
               A data final deve ser igual ou posterior à inicial.
@@ -511,6 +534,14 @@ export function Orders() {
           ) : (
             <p className="p-6 text-center" role="status">
               Nenhuma OS encontrada.
+              {mobile && (
+                <button
+                  className="customer-btn mx-auto mt-3 flex"
+                  onClick={() => apply("", initial)}
+                >
+                  Limpar filtros
+                </button>
+              )}
             </p>
           )}
         </section>
