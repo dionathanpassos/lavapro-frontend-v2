@@ -315,6 +315,7 @@ function List({ data, ops, page, remember }) {
             {[
               "OS",
               "Abertura",
+              "Veículo",
               "Cliente",
               "Status",
               "Total",
@@ -333,7 +334,7 @@ function List({ data, ops, page, remember }) {
         </thead>
         <tbody>
           {data.content.map((o) => {
-            const { customer } = o.vehicle;
+            const { model, plate, customer } = o.vehicle;
             return (
               <tr key={o.id}>
                 <td>
@@ -353,6 +354,15 @@ function List({ data, ops, page, remember }) {
                   >
                     {date(o.createdAt)}
                   </time>
+                </td>
+                <td>
+                  <strong className="block text-heading">{model}</strong>
+                  <span className="block whitespace-nowrap text-xs text-support">
+                    {plate.replace(
+                      /^([a-z]{3})([0-9][a-z0-9][0-9]{2})$/i,
+                      "$1-$2",
+                    )}
+                  </span>
                 </td>
                 <td>
                   <strong className="block text-heading">
