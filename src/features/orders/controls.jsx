@@ -19,7 +19,7 @@ export const card =
   "rounded-card border border-border bg-surface p-4 sm:p-5 space-y-4 min-w-0";
 export const field =
   "block mt-1 rounded-control bg-surface border border-support min-h-11 w-full min-w-0 px-2 text-base font-medium";
-export function Next({ o, ops, primary = false }) {
+export function Next({ o, ops, primary = false, detail = false }) {
   const next = {
     WAITING: ["start", "Iniciar"],
     IN_PROGRESS: ["finish", "Finalizar"],
@@ -45,11 +45,17 @@ export function Next({ o, ops, primary = false }) {
         )
       }
     >
-      {next[1]}
+      {detail
+        ? {
+            start: "Iniciar serviço",
+            finish: "Finalizar serviço",
+            deliver: "Entregar veículo",
+          }[next[0]]
+        : next[1]}
     </button>
   );
 }
-export function Modal({ title, close, children, busy }) {
+export function Modal({ title, close, children, busy, wide = false }) {
   const ref = useRef(null);
   useLayoutEffect(() => {
     const node = ref.current;
@@ -59,7 +65,7 @@ export function Modal({ title, close, children, busy }) {
   return (
     <dialog
       ref={ref}
-      className="customer-editor m-auto max-h-[90dvh] w-full max-w-lg space-y-4 overflow-y-auto rounded-card bg-surface p-5 text-text shadow-xl backdrop:bg-overlay"
+      className={`customer-editor m-auto max-h-[90dvh] w-full space-y-4 overflow-y-auto bg-surface p-5 text-text shadow-xl backdrop:bg-overlay ${wide ? "max-w-[680px] rounded-2xl" : "max-w-lg rounded-card"}`}
       aria-labelledby="os-title"
       onCancel={(e) => {
         e.preventDefault();
@@ -83,7 +89,13 @@ export function Modal({ title, close, children, busy }) {
     </dialog>
   );
 }
-export function Picker({ vehicle = false, choose, create, disabled }) {
+export function Picker({
+  vehicle = false,
+  choose,
+  create,
+  disabled,
+  renderRow,
+}) {
   const [term, set] = useState("");
   const [search, filter] = useState({ term: "", number: 0 });
   const { token, logout } = useOutletContext();
@@ -116,7 +128,34 @@ export function Picker({ vehicle = false, choose, create, disabled }) {
     vehicle ? !row.deletedAt : row.active,
   );
   return (
-    <fieldset disabled={disabled} className="min-w-0 space-y-2">
+    <fieldset
+      disabled={disabled}
+      className={
+        vehicle
+          ? "min-w-0 space-y-2"
+          : "flex h-full min-h-0 min-w-0 flex-col gap-3"
+      }
+      onKeyDown={(e) => {
+        if (
+          vehicle ||
+          !["ArrowDown", "ArrowUp", "Enter"].includes(e.key) ||
+          e.nativeEvent.isComposing
+        )
+          return;
+        const buttons = [...e.currentTarget.querySelectorAll("[data-choice]")];
+        const index = buttons.indexOf(e.target);
+        if (index < 0 && e.target.id !== "catalogSearch") return;
+        if (e.key === "Enter" && index >= 0) return;
+        e.preventDefault();
+        if (e.key === "Enter") {
+          if (!e.repeat) buttons[0]?.click();
+          return;
+        }
+        const next = index + (e.key === "ArrowDown" ? 1 : -1);
+        if (next < 0) e.currentTarget.querySelector("input").focus();
+        else buttons[next]?.focus();
+      }}
+    >
       <Input
         name={vehicle ? "plateSearch" : "catalogSearch"}
         label={
@@ -130,32 +169,32 @@ export function Picker({ vehicle = false, choose, create, disabled }) {
         <Pending query={waiting ? {} : query} />
       ) : (
         <>
-          <div className="max-h-44 overflow-auto rounded-control border border-border">
+          <div
+            className={
+              (vehicle ? "max-h-44" : "min-h-0 flex-1") +
+              " overflow-auto rounded-control border border-border"
+            }
+          >
             {rows.length ? (
-              rows.map((row) => (
-                <button
-                  key={row.id}
-                  type="button"
-                  className="flex min-h-11 w-full items-center justify-between gap-2 border-b border-border px-3 py-2 text-left text-sm hover:bg-canvas focus-visible:-outline-offset-2"
-                  onClick={() => choose(row)}
-                >
-                  {vehicle ? (
+              rows.map((row) =>
+                renderRow ? (
+                  renderRow(row)
+                ) : (
+                  <button
+                    key={row.id}
+                    type="button"
+                    className="flex min-h-11 w-full items-center justify-between gap-2 border-b border-border px-3 py-2 text-left text-sm hover:bg-canvas focus-visible:-outline-offset-2"
+                    onClick={() => choose(row)}
+                  >
                     <span>
                       <strong>{row.plate}</strong> ·{" "}
                       {[row.model, row.color, row.customer.name]
                         .filter(Boolean)
                         .join(" · ")}
                     </span>
-                  ) : (
-                    <>
-                      <span>{row.name}</span>
-                      <strong className="shrink-0">
-                        {formatMoney(row.price)}
-                      </strong>
-                    </>
-                  )}
-                </button>
-              ))
+                  </button>
+                ),
+              )
             ) : (
               <p className="p-3">Nenhum resultado nesta página.</p>
             )}

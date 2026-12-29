@@ -17,6 +17,8 @@ const order = z.object({
   vehicle: z.object({
     plate: z.string(),
     model: z.string(),
+    brand: z.string().nullish(),
+    year: z.int().nullish(),
     color: z.string().nullish(),
     customer: z.object({ name: z.string(), phone: z.string().nullish() }),
   }),
@@ -26,6 +28,7 @@ const detail = order.extend({
     z.object({
       id: z.int(),
       serviceName: z.string(),
+      serviceCatalogId: z.int().nullish(),
       quantity: z.number(),
       unitPrice: money,
       totalPrice: money,

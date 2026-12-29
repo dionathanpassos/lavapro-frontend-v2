@@ -30,7 +30,19 @@ function useOperations(query, mutation) {
       if (prompt && !(await confirmRemoval(prompt, label))) return;
       const result = await mutation.mutateAsync(input);
       if (input.action === "cancelOrder") navigate(base, { replace: true });
-      else if (input.action !== "open") await query.refetch();
+      else if (input.action !== "open") {
+        const result = await query.refetch();
+        if (
+          result.isError &&
+          ["add", "edit", "remove"].includes(input.action)
+        ) {
+          setUncertain(true);
+          setError({
+            text: "Alteração enviada. Atualize a ficha antes de continuar.",
+          });
+          return;
+        }
+      }
       toast(message);
       return result ?? true;
     } catch (e) {
@@ -76,7 +88,7 @@ function useOperations(query, mutation) {
   };
 }
 
-function OpenOrder({ ops, close, mutation }) {
+function OpenOrder({ ops, close, mutation, created }) {
   const [vehicle, select] = useState(null);
   const [creating, create] = useState(false);
   const [observations, set] = useState("");
@@ -145,6 +157,7 @@ function OpenOrder({ ops, close, mutation }) {
             "OS aberta",
           );
           if (result) {
+            created(result.id);
             close();
             navigate(base + "/" + result.id);
           }
@@ -249,6 +262,7 @@ export function Orders() {
   const [term, change] = useState("");
   const [open, show] = useState(false);
   const position = useRef(null);
+  const launchCartRef = useRef(null);
   const invalid =
     filters.startDate && filters.endDate && filters.startDate > filters.endDate;
   const { list, profile, mutation } = useRecords(
@@ -269,6 +283,7 @@ export function Orders() {
     return () => clearTimeout(timer);
   }, [waiting, term]);
   useEffect(() => {
+    if (!id) launchCartRef.current = null;
     if (id) window.scrollTo(0, 0);
     else if (position.current != null && list.data) {
       window.scrollTo(0, position.current);
@@ -284,9 +299,29 @@ export function Orders() {
     <>
       <HeaderContent
         section="Operação"
-        title={id ? "OS #" + id : "Ordens de serviço"}
+        title={
+          id ? (
+            <span className="flex flex-wrap items-center gap-2">
+              <span>OS #{id}</span>
+              {profile.data && (
+                <>
+                  <span className="text-base lg:hidden">
+                    {profile.data.vehicle.plate}
+                  </span>
+                  <Stage o={profile.data} />
+                </>
+              )}
+            </span>
+          ) : (
+            "Ordens de serviço"
+          )
+        }
       >
-        {!id && (
+        {id ? (
+          <Link className="customer-btn" to={base}>
+            Voltar para ordens
+          </Link>
+        ) : (
           <button
             className="action"
             onClick={() => {
@@ -302,16 +337,25 @@ export function Orders() {
       {ops.notice}
       {id ? (
         <>
-          <Link className="customer-btn" to={base}>
-            Voltar à lista
-          </Link>
-          {profile.isPending || profile.isError ? (
+          {profile.isError && profile.data && (
+            <div role="alert">
+              Não foi possível atualizar a ficha.{" "}
+              <button
+                className="customer-btn"
+                onClick={() => profile.refetch()}
+              >
+                Tentar novamente
+              </button>
+            </div>
+          )}
+          {!profile.data ? (
             <Pending query={profile} detail label="Ordem de serviço" />
           ) : (
             <Detail
               key={id}
               o={profile.data}
-              ops={ops}
+              launchCartRef={launchCartRef}
+              ops={{ ...ops, busy: ops.busy || profile.isError }}
               refresh={profile.refetch}
             />
           )}
@@ -377,7 +421,14 @@ export function Orders() {
         </section>
       )}
       {open && (
-        <OpenOrder ops={ops} mutation={mutation} close={() => show(false)} />
+        <OpenOrder
+          created={(id) => {
+            launchCartRef.current = id;
+          }}
+          ops={ops}
+          mutation={mutation}
+          close={() => show(false)}
+        />
       )}
     </>
   );
