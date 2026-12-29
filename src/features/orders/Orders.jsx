@@ -1,5 +1,5 @@
 import { Stage, stages } from "../../components/OrderStage";
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { Plus } from "lucide-react";
 import { HeaderContent } from "../../app/layout/Header";
@@ -181,10 +181,103 @@ function OpenOrder({ ops, close, mutation, created }) {
     </Modal>
   );
 }
+function PaymentStatus({ o }) {
+  return (
+    <span className="max-md:inline-block max-md:rounded-full max-md:bg-canvas max-md:px-2 max-md:py-0.5 text-xs font-semibold">
+      <span className={o.isPaid ? "text-success" : "text-support"}>
+        {o.isPaid == null ? "Não informado" : o.isPaid ? "Pago" : "Não pago"}
+      </span>
+    </span>
+  );
+}
+
+function MobileOrders({ orders, ops, remember }) {
+  const today = new Date();
+  const yesterday = new Date(today);
+  yesterday.setDate(today.getDate() - 1);
+  const todayLabel = today.toLocaleDateString("pt-BR");
+  const yesterdayLabel = yesterday.toLocaleDateString("pt-BR");
+  const days = orders.map((o) =>
+    new Date(o.createdAt).toLocaleDateString("pt-BR"),
+  );
+  return (
+    <div className="space-y-3 bg-canvas py-4 md:hidden">
+      {orders.map((o, index) => {
+        const { model, plate, customer } = o.vehicle;
+        const phone = formatPhone(customer.phone);
+        const day = days[index];
+        const prefix =
+          day === todayLabel
+            ? "Hoje · "
+            : day === yesterdayLabel
+              ? "Ontem · "
+              : "";
+        return (
+          <Fragment key={o.id}>
+            {day !== days[index - 1] && (
+              <h2 className="px-1 pt-2 text-xs font-extrabold uppercase tracking-wide text-support first:pt-0">
+                {prefix}
+                {day}
+              </h2>
+            )}
+            <article className="relative rounded-card border border-border bg-surface p-3 text-sm sm:p-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="text-support">
+                  <Link
+                    to={base + "/" + o.id}
+                    onClick={remember}
+                    aria-label={`Abrir OS #${o.id}, ${model}, ${plate}`}
+                    className="font-extrabold text-primary after:absolute after:inset-0 after:rounded-card focus-visible:after:outline-2"
+                  >
+                    #{o.id}
+                  </Link>
+                  {" · "}
+                  <time dateTime={o.createdAt}>
+                    {new Date(o.createdAt).toLocaleTimeString("pt-BR", {
+                      timeStyle: "short",
+                    })}
+                  </time>
+                </div>
+                <Stage o={o} />
+              </div>
+              <h3 className="mt-2 text-lg font-extrabold leading-tight text-heading [overflow-wrap:anywhere]">
+                {model}{" "}
+                <span className="whitespace-nowrap">
+                  ·{" "}
+                  {plate.replace(
+                    /^([a-z]{3})([0-9][a-z0-9][0-9]{2})$/i,
+                    "$1-$2",
+                  )}
+                </span>
+              </h3>
+              <p className="mt-1 text-support [overflow-wrap:anywhere]">
+                {customer.name}
+                {phone && <span className="whitespace-nowrap"> · {phone}</span>}
+              </p>
+              <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <strong className="block text-lg font-extrabold text-heading">
+                    {total(o)}
+                  </strong>
+                  <PaymentStatus o={o} />
+                </div>
+                <div className="relative empty:hidden">
+                  <Next o={o} ops={ops} />
+                </div>
+              </div>
+            </article>
+          </Fragment>
+        );
+      })}
+    </div>
+  );
+}
+
 function List({ data, ops, page, remember }) {
   return (
     <>
-      <table className="customer-table md:[&_td]:px-1 md:[&_th]:px-1 xl:[&_td]:px-4 xl:[&_th]:px-4">
+      <MobileOrders orders={data.content} ops={ops} remember={remember} />
+      <table className="customer-table max-md:hidden md:[&_td]:px-1 md:[&_th]:px-1 xl:[&_td]:px-4 xl:[&_th]:px-4">
         <thead>
           <tr>
             {[
@@ -210,10 +303,7 @@ function List({ data, ops, page, remember }) {
           {data.content.map((o) => {
             const { customer } = o.vehicle;
             return (
-              <tr
-                key={o.id}
-                className="!grid grid-cols-[auto_minmax(0,1fr)_auto] !gap-2 md:!table-row"
-              >
+              <tr key={o.id}>
                 <td>
                   <Link
                     to={base + "/" + o.id}
@@ -232,7 +322,7 @@ function List({ data, ops, page, remember }) {
                     {date(o.createdAt)}
                   </time>
                 </td>
-                <td className="col-span-full">
+                <td>
                   <strong className="block text-heading">
                     {customer.name}
                   </strong>
@@ -240,22 +330,16 @@ function List({ data, ops, page, remember }) {
                     {formatPhone(customer.phone) || "—"}
                   </span>
                 </td>
-                <td className="col-span-full">
+                <td>
                   <Stage o={o} />
                 </td>
-                <td className="col-span-2 font-bold text-heading [overflow-wrap:normal]">
+                <td className="font-bold text-heading [overflow-wrap:normal]">
                   {total(o)}
                 </td>
-                <td className="text-xs font-semibold max-md:text-right">
-                  <span className={o.isPaid ? "text-success" : "text-support"}>
-                    {o.isPaid == null
-                      ? "Não informado"
-                      : o.isPaid
-                        ? "Pago"
-                        : "Não pago"}
-                  </span>
+                <td>
+                  <PaymentStatus o={o} />
                 </td>
-                <td className="col-start-3 row-start-1 text-center">
+                <td className="text-center">
                   <Next o={o} ops={ops} />
                 </td>
               </tr>
@@ -372,7 +456,7 @@ export function Orders() {
           )}
         </>
       ) : (
-        <section className="rounded-card border border-border bg-surface">
+        <section className="rounded-card border border-border bg-surface max-md:border-transparent max-md:bg-canvas max-md:[&>div:first-child]:rounded-card max-md:[&>div:first-child]:border max-md:[&>div:first-child]:border-border">
           <Toolbar
             label="Buscar OS"
             placeholder="Nome ou placa"
