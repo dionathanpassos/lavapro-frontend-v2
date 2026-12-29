@@ -208,11 +208,17 @@ function OpenOrder({ ops, close, mutation, created }) {
   );
 }
 function PaymentStatus({ o }) {
+  const [label, tone] =
+    o.isPaid == null
+      ? ["Não informado", "bg-canvas text-support"]
+      : o.isPaid
+        ? ["Pago", "bg-success-bg text-success"]
+        : ["Pendente", "bg-danger-bg text-danger"];
   return (
-    <span className="max-md:inline-block max-md:rounded-full max-md:bg-canvas max-md:px-2 max-md:py-0.5 text-xs font-semibold">
-      <span className={o.isPaid ? "text-success" : "text-support"}>
-        {o.isPaid == null ? "Não informado" : o.isPaid ? "Pago" : "Não pago"}
-      </span>
+    <span
+      className={`inline-block whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold ${tone}`}
+    >
+      {label}
     </span>
   );
 }
