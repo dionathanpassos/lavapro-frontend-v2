@@ -190,8 +190,8 @@ function List({ data, ops, page, remember }) {
             {[
               "OS",
               "Abertura",
-              "Status",
               "Cliente",
+              "Status",
               "Total",
               "Status financeiro",
               "Ações",
@@ -233,15 +233,15 @@ function List({ data, ops, page, remember }) {
                   </time>
                 </td>
                 <td className="col-span-full">
-                  <Stage o={o} />
-                </td>
-                <td className="col-span-full">
                   <strong className="block text-heading">
                     {customer.name}
                   </strong>
                   <span className="block whitespace-nowrap text-xs text-support">
                     {formatPhone(customer.phone) || "—"}
                   </span>
+                </td>
+                <td className="col-span-full">
+                  <Stage o={o} />
                 </td>
                 <td className="col-span-2 font-bold text-heading [overflow-wrap:normal]">
                   {total(o)}
