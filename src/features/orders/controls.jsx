@@ -21,16 +21,28 @@ export const field =
   "block mt-1 rounded-control bg-surface border border-support min-h-11 w-full min-w-0 px-2 text-base font-medium";
 export function Next({ o, ops, primary = false, detail = false }) {
   const next = {
-    WAITING: ["start", "Iniciar", Play, "Iniciar serviço"],
-    IN_PROGRESS: ["finish", "Finalizar", Square, "Finalizar serviço"],
-    READY: ["deliver", "Entregar", Truck, "Entregar veículo"],
+    WAITING: ["start", "Iniciar", Play, "Iniciar serviço", "progress"],
+    IN_PROGRESS: ["finish", "Finalizar", Square, "Finalizar serviço", "ready"],
+    READY: ["deliver", "Entregar", Truck, "Entregar veículo", "delivered"],
   }[o.status];
   if (!next || o.deletedAt) return null;
-  const [action, label, Icon, description] = next;
+  const [action, label, Icon, description, tone] = next;
   return (
     <button
       className={
-        detail && primary ? "action" : "customer-btn whitespace-nowrap"
+        detail
+          ? primary
+            ? "action"
+            : "customer-btn whitespace-nowrap"
+          : "customer-btn w-[120px] whitespace-nowrap transition-colors enabled:hover:border-current focus-visible:outline-current"
+      }
+      style={
+        detail
+          ? undefined
+          : {
+              color: `var(--order-${tone})`,
+              backgroundColor: `var(--order-${tone}-bg)`,
+            }
       }
       aria-label={detail ? undefined : label + " OS #" + o.id}
       disabled={ops.busy}
