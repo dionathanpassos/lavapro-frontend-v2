@@ -1,7 +1,17 @@
-import { MobileFilters, useMobileOrders } from "./MobileFilters";
+import {
+  MobileFilters,
+  paymentDatasetOptions,
+  useMobileOrders,
+} from "./MobileFilters";
 import { Stage, stages } from "../../components/OrderStage";
-import { Fragment, useEffect, useRef, useState } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { Fragment, useEffect, useId, useRef, useState } from "react";
+import {
+  Link,
+  useNavigate,
+  useOutletContext,
+  useParams,
+} from "react-router-dom";
+import { useQuery } from "@tanstack/react-query";
 import { Plus } from "lucide-react";
 import { HeaderContent } from "../../app/layout/Header";
 import { formatPhone } from "../../lib/format";
@@ -12,7 +22,18 @@ import { VehicleForm } from "../vehicles/VehicleForm";
 import { getOrders, changeOrder } from "./api";
 import { Next, date, total, field, Modal, Picker } from "./controls";
 import { Detail } from "./Detail";
-const initial = { number: 0, term: "", status: "", startDate: "", endDate: "" };
+import {
+  PAYMENT_FILTER_TOO_LARGE,
+  filterOrdersByPayment,
+} from "./paymentFilter";
+const initial = {
+  number: 0,
+  term: "",
+  status: "",
+  startDate: "",
+  endDate: "",
+  payment: "",
+};
 const base = "/service-orders";
 
 /** Serializa envios e sincroniza a consulta atual sem repetir mutações. */
@@ -358,6 +379,8 @@ function List({ data, ops, page, remember }) {
 }
 export function Orders() {
   const { id } = useParams();
+  const { token, logout } = useOutletContext();
+  const scope = useId();
   const mobile = useMobileOrders();
   const [filters, set] = useState(initial);
   const [term, change] = useState("");
@@ -366,15 +389,42 @@ export function Orders() {
   const launchCartRef = useRef(null);
   const invalid =
     filters.startDate && filters.endDate && filters.startDate > filters.endDate;
+  const waiting = term.trim() !== filters.term;
+  const paymentActive = !!filters.payment;
   const { list, profile, mutation } = useRecords(
     id,
     filters,
     getOrders,
     changeOrder,
-    { autoRefresh: false, listEnabled: !invalid },
+    { autoRefresh: false, listEnabled: !invalid && !paymentActive },
   );
   const ops = useOperations(id ? profile : list, mutation);
-  const waiting = term.trim() !== filters.term;
+  const paymentDataset = useQuery(
+    paymentDatasetOptions(
+      { scope: scope + ":" + ops.revision, token },
+      filters,
+      !id && !invalid && !waiting && paymentActive,
+    ),
+  );
+  const filteredPage =
+    paymentActive && paymentDataset.isSuccess
+      ? filterOrdersByPayment(
+          paymentDataset.data,
+          filters.payment,
+          filters.status,
+          filters.number,
+          10,
+        )
+      : null;
+  const activeList = paymentActive
+    ? {
+        ...paymentDataset,
+        data: filteredPage,
+      }
+    : list;
+  useEffect(() => {
+    if (paymentDataset.error?.status === 401) logout();
+  }, [paymentDataset.error, logout]);
   useEffect(() => {
     if (!waiting) return;
     const timer = setTimeout(
@@ -386,11 +436,11 @@ export function Orders() {
   useEffect(() => {
     if (!id) launchCartRef.current = null;
     if (id) window.scrollTo(0, 0);
-    else if (position.current != null && list.data) {
+    else if (position.current != null && activeList.data) {
       window.scrollTo(0, position.current);
       position.current = null;
     }
-  }, [id, list.data]);
+  }, [id, activeList.data]);
   function apply(value, patch = {}) {
     change(value);
     set({ ...filters, term: value.trim(), number: 0, ...patch });
@@ -469,9 +519,11 @@ export function Orders() {
               term={term}
               change={change}
               apply={apply}
-              list={list}
+              list={activeList}
+              scope={scope}
               revision={ops.revision}
               paused={!!invalid || waiting}
+              stageCounts={filteredPage?.stageCounts}
             />
           ) : (
             <Toolbar
@@ -522,18 +574,50 @@ export function Orders() {
             <p role="alert" className="p-4 text-danger">
               A data final deve ser igual ou posterior à inicial.
             </p>
-          ) : waiting || list.isPending || list.isError ? (
-            <Pending query={waiting ? {} : list} />
-          ) : list.data.content.length ? (
-            <List
-              data={list.data}
-              ops={ops}
-              remember={() => (position.current = window.scrollY)}
-              page={(number) => apply(term, { number })}
-            />
+          ) : paymentActive &&
+            paymentDataset.error?.code === PAYMENT_FILTER_TOO_LARGE ? (
+            <div role="alert" className="space-y-3 p-4 text-center">
+              <p className="text-danger">{paymentDataset.error.message}</p>
+              <button
+                className="customer-btn mx-auto flex"
+                onClick={() => apply(term, { payment: "" })}
+              >
+                Voltar para Todos
+              </button>
+            </div>
+          ) : waiting || activeList.isPending || activeList.isError ? (
+            <Pending query={waiting ? {} : activeList} />
+          ) : activeList.data.content.length ? (
+            <>
+              {paymentActive && filteredPage?.unknownCount > 0 && (
+                <p
+                  role="status"
+                  className="mx-0 mt-3 rounded-control border border-border bg-surface px-3 py-2 text-sm text-support md:mx-4"
+                >
+                  {filteredPage.unknownCount}{" "}
+                  {filteredPage.unknownCount === 1
+                    ? "OS sem informação de pagamento não entra neste filtro."
+                    : "OS sem informação de pagamento não entram neste filtro."}
+                </p>
+              )}
+              <List
+                data={activeList.data}
+                ops={ops}
+                remember={() => (position.current = window.scrollY)}
+                page={(number) => apply(term, { number })}
+              />
+            </>
           ) : (
             <p className="p-6 text-center" role="status">
               Nenhuma OS encontrada.
+              {paymentActive && filteredPage?.unknownCount > 0 && (
+                <span className="mt-2 block text-sm text-support">
+                  {filteredPage.unknownCount}{" "}
+                  {filteredPage.unknownCount === 1
+                    ? "OS sem informação de pagamento ficou fora deste filtro."
+                    : "OS sem informação de pagamento ficaram fora deste filtro."}
+                </span>
+              )}
               {mobile && (
                 <button
                   className="customer-btn mx-auto mt-3 flex"

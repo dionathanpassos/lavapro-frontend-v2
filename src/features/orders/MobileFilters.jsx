@@ -3,14 +3,18 @@ import {
   useEffect,
   useLayoutEffect,
   useRef,
-  useId,
   useSyncExternalStore,
 } from "react";
 import { useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useOutletContext } from "react-router-dom";
 import { ListFilter, Search, X } from "lucide-react";
-import { getOrders } from "./api";
+import { getOrders, getOrdersDataset } from "./api";
 import { field } from "./controls";
+import {
+  PAYMENT_FILTER_MAX_ORDERS,
+  PAYMENT_FILTER_TOO_LARGE,
+  filterOrdersByPayment,
+} from "./paymentFilter";
 
 const stages = [
   ["", "Todas"],
@@ -27,7 +31,12 @@ const periods = [
   ["month", "Este mês"],
   ["custom", "Personalizado"],
 ];
-const empty = { period: "", startDate: "", endDate: "" };
+const paymentOptions = [
+  ["", "Todos"],
+  ["unpaid", "Não pago"],
+  ["paid", "Pago"],
+];
+const empty = { period: "", startDate: "", endDate: "", payment: "" };
 const media = window.matchMedia("(width < 48rem)");
 function subscribe(update) {
   media.addEventListener("change", update);
@@ -71,6 +80,25 @@ function countOptions({ scope, token }, filters, enabled) {
   };
 }
 
+/** Chave e opções compartilhadas entre a prévia do painel e a lista filtrada por pagamento. */
+export function paymentDatasetOptions({ scope, token }, filters, enabled) {
+  return {
+    queryKey: [
+      "order-payment-dataset",
+      scope,
+      filters.term || "",
+      filters.startDate || "",
+      filters.endDate || "",
+    ],
+    enabled,
+    staleTime: 30000,
+    gcTime: 60000,
+    retry: false,
+    refetchOnWindowFocus: false,
+    queryFn: ({ signal }) => getOrdersDataset(token, filters, signal),
+  };
+}
+
 function Choice({ selected, onClick, children }) {
   return (
     <button
@@ -92,8 +120,9 @@ function Sheet({ context, filters, close, apply, total, paused }) {
       filters.period || (filters.startDate || filters.endDate ? "custom" : ""),
     startDate: filters.startDate || "",
     endDate: filters.endDate || "",
+    payment: filters.payment || "",
   }));
-  const { period, startDate, endDate } = draft;
+  const { period, startDate, endDate, payment } = draft;
   const error =
     period === "custom" &&
     (!startDate || !endDate
@@ -101,12 +130,42 @@ function Sheet({ context, filters, close, apply, total, paused }) {
       : startDate > endDate
         ? "A data inicial deve ser igual ou anterior à final."
         : null);
-  const same = startDate === filters.startDate && endDate === filters.endDate;
-  const query = useQuery(
-    countOptions(context, { ...filters, ...draft }, !paused && !error && !same),
+  const samePeriod =
+    startDate === filters.startDate && endDate === filters.endDate;
+  const samePayment = payment === (filters.payment || "");
+  const same = samePeriod && samePayment;
+  const serverCountQuery = useQuery(
+    countOptions(
+      context,
+      { ...filters, startDate, endDate },
+      !paused && !error && !payment && !same,
+    ),
   );
+  const paymentQuery = useQuery(
+    paymentDatasetOptions(
+      context,
+      { term: filters.term, startDate, endDate },
+      !paused && !error && !!payment,
+    ),
+  );
+  const paymentTooLarge =
+    payment && paymentQuery.error?.code === PAYMENT_FILTER_TOO_LARGE;
+  const paymentPreview =
+    payment && paymentQuery.isSuccess
+      ? filterOrdersByPayment(paymentQuery.data, payment, filters.status)
+      : null;
   const count =
-    paused || error || query.isError ? null : same ? total : query.data;
+    paused || error
+      ? null
+      : payment
+        ? paymentQuery.isError
+          ? null
+          : (paymentPreview?.totalElements ?? null)
+        : same
+          ? total
+          : serverCountQuery.isError
+            ? null
+            : serverCountQuery.data;
   useLayoutEffect(() => {
     const dialog = ref.current;
     dialog.showModal();
@@ -126,7 +185,7 @@ function Sheet({ context, filters, close, apply, total, paused }) {
         className="flex max-h-[88dvh] flex-col"
         onSubmit={(e) => {
           e.preventDefault();
-          if (!error) apply(draft);
+          if (!error && !paymentTooLarge) apply(draft);
         }}
       >
         <header className="flex items-center gap-2 px-4 pt-3">
@@ -158,7 +217,7 @@ function Sheet({ context, filters, close, apply, total, paused }) {
                   key={key}
                   selected={period === key}
                   onClick={() => {
-                    if (period !== key) set(range(key));
+                    if (period !== key) set({ ...range(key), payment });
                   }}
                 >
                   {label}
@@ -191,14 +250,53 @@ function Sheet({ context, filters, close, apply, total, paused }) {
               </>
             )}
           </fieldset>
-          <p className="font-bold">
-            Pagamento <span className="text-sm text-support">· Em breve</span>
-          </p>
+          <fieldset className="min-w-0">
+            <legend className="mb-2 font-extrabold">Pagamento</legend>
+            <div className="flex flex-wrap gap-2">
+              {paymentOptions.map(([key, label]) => (
+                <Choice
+                  key={key}
+                  selected={payment === key}
+                  onClick={() => {
+                    if (payment !== key) set({ ...draft, payment: key });
+                  }}
+                >
+                  {label}
+                </Choice>
+              ))}
+            </div>
+            {payment && paymentQuery.isFetching && (
+              <p role="status" className="mt-2 text-sm text-support">
+                Conferindo pagamento das ordens do período...
+              </p>
+            )}
+            {paymentTooLarge && (
+              <p role="alert" className="mt-2 text-sm text-danger">
+                Este período tem {paymentQuery.error.total} OS (limite:{" "}
+                {PAYMENT_FILTER_MAX_ORDERS}). Selecione um intervalo menor para
+                filtrar por pagamento.
+              </p>
+            )}
+            {payment && paymentQuery.isError && !paymentTooLarge && (
+              <p role="alert" className="mt-2 text-sm text-danger">
+                {paymentQuery.error?.message ||
+                  "Não foi possível conferir o pagamento agora."}
+              </p>
+            )}
+            {paymentPreview?.unknownTotal > 0 && (
+              <p role="status" className="mt-2 text-sm text-support">
+                {paymentPreview.unknownTotal}{" "}
+                {paymentPreview.unknownTotal === 1
+                  ? "OS sem informação de pagamento fica fora deste filtro."
+                  : "OS sem informação de pagamento ficam fora deste filtro."}
+              </p>
+            )}
+          </fieldset>
         </div>
         <footer className="border-t border-border p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
           <button
-            className="action w-full"
-            disabled={!!error}
+            className="action w-full disabled:opacity-50"
+            disabled={!!error || !!paymentTooLarge}
             aria-live="polite"
           >
             {count == null
@@ -217,28 +315,32 @@ export function MobileFilters({
   change,
   apply,
   list,
+  scope,
   revision,
   paused,
+  stageCounts,
 }) {
   const [open, show] = useState(false);
   const strip = useRef(null);
   const { token } = useOutletContext();
-  const scope = useId() + ":" + revision;
-  const context = { scope, token };
+  const scoped = scope + ":" + revision;
+  const context = { scope: scoped, token };
   const client = useQueryClient();
   const total = list.isSuccess && !paused ? list.data.totalElements : null;
+  const useServerCounts = !paused && !filters.payment;
   const counts = useQueries({
     queries: stages.map(([status]) =>
       countOptions(
         context,
         { ...filters, status },
-        !paused && status !== filters.status,
+        useServerCounts && status !== filters.status,
       ),
     ),
   });
   useEffect(() => {
-    if (total != null) client.setQueryData(countKey(scope, filters), total);
-  }, [total, scope, filters, client]);
+    if (total != null && !filters.payment)
+      client.setQueryData(countKey(scoped, filters), total);
+  }, [total, scoped, filters, client]);
   useLayoutEffect(() => {
     const row = strip.current;
     const selected = row.querySelector('[aria-pressed="true"]');
@@ -246,7 +348,9 @@ export function MobileFilters({
       row.scrollLeft =
         selected.offsetLeft - (row.clientWidth - selected.offsetWidth) / 2;
   }, [filters.status]);
-  const active = !!(filters.startDate || filters.endDate);
+  const periodActive = !!(filters.startDate || filters.endDate);
+  const paymentActive = !!filters.payment;
+  const activeCount = Number(periodActive) + Number(paymentActive);
   return (
     <div className="space-y-3">
       <div className="flex gap-2">
@@ -263,14 +367,18 @@ export function MobileFilters({
         </label>
         <button
           className="customer-btn relative"
-          aria-label={active ? "Filtros, 1 período ativo" : "Filtros"}
+          aria-label={
+            activeCount
+              ? `Filtros, ${activeCount} ${activeCount === 1 ? "filtro ativo" : "filtros ativos"}`
+              : "Filtros"
+          }
           aria-haspopup="dialog"
           onClick={() => show(true)}
         >
           <ListFilter size={20} />
-          {active && (
+          {activeCount > 0 && (
             <span className="absolute -right-1 -top-2 grid size-5 place-items-center rounded-full bg-primary text-xs text-surface">
-              1
+              {activeCount}
             </span>
           )}
         </button>
@@ -286,11 +394,13 @@ export function MobileFilters({
           const query = counts[i];
           const count = paused
             ? null
-            : selected
-              ? total
-              : query.isError
-                ? null
-                : query.data;
+            : filters.payment
+              ? (stageCounts?.[status] ?? null)
+              : selected
+                ? total
+                : query.isError
+                  ? null
+                  : query.data;
           return (
             <Choice
               key={status}

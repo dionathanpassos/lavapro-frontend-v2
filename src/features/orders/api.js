@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { http } from "../../lib/http";
 import { changeVehicle, getVehicles } from "../vehicles/api";
+import { fetchAllOrdersForPayment } from "./paymentFilter";
 const path = "/api/service-orders";
 const money = z
   .number()
@@ -79,6 +80,15 @@ export async function getOrders(
       headers: headers(token),
       signal,
     }),
+  );
+}
+/** Busca controlada por busca e período (sem etapa) para filtro local de pagamento. */
+export function getOrdersDataset(token, { term, startDate, endDate }, signal) {
+  return fetchAllOrdersForPayment(
+    (params, innerSignal) =>
+      getOrders(token, null, { ...params, status: "" }, innerSignal),
+    { term, startDate, endDate },
+    signal,
   );
 }
 /** Executa uma operação explícita sem repetir envios. */
