@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { Plus } from "lucide-react";
 import { HeaderContent } from "../../app/layout/Header";
+import { formatPhone } from "../../lib/format";
 import { useFeedback } from "../../components/Feedback";
 import { useRecords } from "../useRecords";
 import { Toolbar, Pagination, Pending } from "../RecordControls";
@@ -183,68 +184,78 @@ function OpenOrder({ ops, close, mutation, created }) {
 function List({ data, ops, page, remember }) {
   return (
     <>
-      <table className="customer-table md:[&_td]:px-2 md:[&_th]:px-2 xl:[&_td]:px-4 xl:[&_th]:px-4">
+      <table className="customer-table md:[&_td]:px-1.5 md:[&_th]:px-1.5 xl:[&_td]:px-4 xl:[&_th]:px-4">
         <thead>
           <tr>
             {[
-              "Veículo",
+              "OS",
+              "Abertura",
               "Status",
               "Cliente",
-              "OS / Abertura",
               "Total",
-              "Ação",
-            ].map((t) => (
-              <th key={t}>{t}</th>
+              "Status financeiro",
+              "Ações",
+            ].map((label) => (
+              <th
+                key={label}
+                scope="col"
+                className="[overflow-wrap:normal] last:text-center"
+              >
+                {label}
+              </th>
             ))}
           </tr>
         </thead>
         <tbody>
           {data.content.map((o) => {
-            const v = o.vehicle;
-            const link = {
-              to: base + "/" + o.id,
-              onClick: remember,
-              className:
-                "inline-flex min-h-11 items-center font-extrabold text-primary hover:underline",
-            };
+            const { customer } = o.vehicle;
             return (
-              <tr key={o.id} className="flex-wrap">
-                <td className="w-full md:w-auto">
-                  <div className="flex flex-wrap items-center justify-between gap-x-2">
-                    <Link {...link}>
-                      <strong className="whitespace-nowrap text-base font-extrabold">
-                        {v.plate}
-                      </strong>
-                    </Link>
-                    <span className="md:hidden">
-                      <Stage o={o} />
-                    </span>
-                  </div>
-                  <span className="md:block">{v.model}</span>
-                  <span className="md:hidden">
-                    {" "}
-                    · {v.customer.name} · <Link {...link}>OS #{o.id}</Link>
-                  </span>
+              <tr
+                key={o.id}
+                className="!grid grid-cols-[auto_minmax(0,1fr)_auto] !gap-2 md:!table-row"
+              >
+                <td>
+                  <Link
+                    to={base + "/" + o.id}
+                    onClick={remember}
+                    aria-label={"Abrir OS #" + o.id}
+                    className="inline-flex min-h-11 min-w-11 items-center font-extrabold text-primary hover:underline"
+                  >
+                    #{o.id}
+                  </Link>
                 </td>
-                <td className="hidden md:table-cell">
+                <td className="text-xs text-support xl:text-sm">
+                  <time
+                    dateTime={o.createdAt}
+                    className="[overflow-wrap:normal]"
+                  >
+                    {date(o.createdAt)}
+                  </time>
+                </td>
+                <td className="col-span-full">
                   <Stage o={o} />
                 </td>
-                <td className="hidden md:table-cell">{v.customer.name}</td>
-                <td className="hidden md:table-cell">
-                  <Link {...link}>#{o.id}</Link>
-                  <span className="block text-xs text-support">
-                    {date(o.createdAt)}
+                <td className="col-span-full">
+                  <strong className="block text-heading">
+                    {customer.name}
+                  </strong>
+                  <span className="block whitespace-nowrap text-xs text-support">
+                    {formatPhone(customer.phone) || "—"}
                   </span>
                 </td>
-                <td className="font-bold">
+                <td className="col-span-2 font-bold text-heading [overflow-wrap:normal]">
                   {total(o)}
-                  {o.isPaid === true && (
-                    <span className="block text-xs font-medium text-success">
-                      Pago
-                    </span>
-                  )}
                 </td>
-                <td>
+                <td className="text-xs font-semibold max-md:text-right">
+                  <span className={o.isPaid ? "text-success" : "text-support"}>
+                    {o.isPaid == null
+                      ? "Não informado"
+                      : o.isPaid
+                        ? "Pago"
+                        : "Não pago"}
+                  </span>
+                </td>
+                <td className="col-start-3 row-start-1 text-center">
                   <Next o={o} ops={ops} />
                 </td>
               </tr>

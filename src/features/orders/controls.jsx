@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef, useState, useEffect, useId } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useOutletContext } from "react-router-dom";
-import { X } from "lucide-react";
+import { Play, Square, Truck, X } from "lucide-react";
 import { Input } from "../../components/Controls";
 import { Pending, Pagination } from "../RecordControls";
 import { getCatalog } from "../catalog/api";
@@ -21,37 +21,40 @@ export const field =
   "block mt-1 rounded-control bg-surface border border-support min-h-11 w-full min-w-0 px-2 text-base font-medium";
 export function Next({ o, ops, primary = false, detail = false }) {
   const next = {
-    WAITING: ["start", "Iniciar"],
-    IN_PROGRESS: ["finish", "Finalizar"],
-    READY: ["deliver", "Entregar"],
+    WAITING: ["start", "Iniciar", Play, "Iniciar serviço"],
+    IN_PROGRESS: ["finish", "Finalizar", Square, "Finalizar serviço"],
+    READY: ["deliver", "Entregar", Truck, "Entregar veículo"],
   }[o.status];
   if (!next || o.deletedAt) return null;
+  const [action, label, Icon, description] = next;
   return (
     <button
-      className={primary ? "action" : "customer-btn"}
+      className={
+        detail
+          ? primary
+            ? "action"
+            : "customer-btn"
+          : "inline-grid size-11 place-items-center rounded-control text-heading enabled:hover:bg-peach enabled:hover:text-primary disabled:opacity-50"
+      }
+      title={detail ? undefined : label}
+      aria-label={detail ? undefined : label + " OS #" + o.id}
       disabled={ops.busy}
       onClick={() =>
         ops.run(
-          { id: o.id, action: next[0] },
-          next[1] + " · OS #" + o.id + " atualizada",
-          next[0] === "deliver"
+          { id: o.id, action },
+          label + " · OS #" + o.id + " atualizada",
+          action === "deliver"
             ? "Entregar " +
                 o.vehicle.plate +
                 " a " +
                 o.vehicle.customer.name +
                 "?"
             : null,
-          next[1],
+          label,
         )
       }
     >
-      {detail
-        ? {
-            start: "Iniciar serviço",
-            finish: "Finalizar serviço",
-            deliver: "Entregar veículo",
-          }[next[0]]
-        : next[1]}
+      {detail ? description : <Icon size={18} aria-hidden />}
     </button>
   );
 }
