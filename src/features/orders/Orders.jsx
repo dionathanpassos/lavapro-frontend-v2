@@ -184,7 +184,7 @@ function OpenOrder({ ops, close, mutation, created }) {
 function List({ data, ops, page, remember }) {
   return (
     <>
-      <table className="customer-table md:[&_td]:px-1.5 md:[&_th]:px-1.5 xl:[&_td]:px-4 xl:[&_th]:px-4">
+      <table className="customer-table md:[&_td]:px-1 md:[&_th]:px-1 xl:[&_td]:px-4 xl:[&_th]:px-4">
         <thead>
           <tr>
             {[

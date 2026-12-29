@@ -30,13 +30,8 @@ export function Next({ o, ops, primary = false, detail = false }) {
   return (
     <button
       className={
-        detail
-          ? primary
-            ? "action"
-            : "customer-btn"
-          : "inline-grid size-11 place-items-center rounded-control text-heading enabled:hover:bg-peach enabled:hover:text-primary disabled:opacity-50"
+        detail && primary ? "action" : "customer-btn whitespace-nowrap"
       }
-      title={detail ? undefined : label}
       aria-label={detail ? undefined : label + " OS #" + o.id}
       disabled={ops.busy}
       onClick={() =>
@@ -54,7 +49,8 @@ export function Next({ o, ops, primary = false, detail = false }) {
         )
       }
     >
-      {detail ? description : <Icon size={18} aria-hidden />}
+      {!detail && <Icon size={16} aria-hidden />}
+      {detail ? description : label}
     </button>
   );
 }
