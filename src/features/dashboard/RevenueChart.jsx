@@ -34,17 +34,11 @@ function Details({ active, payload }) {
   );
 }
 export default function RevenueChart({ rows }) {
-  // Um separador nulo interrompe a linha sem atribuir receita às datas ausentes.
-  const series = rows.flatMap((row, i) =>
-    i && Date.parse(row.date) - Date.parse(rows[i - 1].date) > 86400000
-      ? [{ date: "", amount: null }, row]
-      : [row],
-  );
   return (
     <div className="mt-1 h-64 min-w-0 md:h-[316px]">
       <ResponsiveContainer width="100%" height="100%">
         <AreaChart
-          data={series}
+          data={rows}
           margin={{ top: 44, right: 18, bottom: 4, left: 0 }}
           accessibilityLayer
           title="Receita por dia. Use as setas para consultar os valores."
