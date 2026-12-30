@@ -112,10 +112,13 @@ export function filterOrdersByPayment(
     const stage = orderStageKey(order);
     const matchesStage = !status || stage === status;
     if (order.isPaid == null) {
-      unknownTotal += 1;
-      if (matchesStage) unknownCount += 1;
+      if (stage !== "CANCELLED") {
+        unknownTotal += 1;
+        if (matchesStage) unknownCount += 1;
+      }
       continue;
     }
+    if (expected === false && stage === "CANCELLED") continue;
     if (expected === null || order.isPaid === expected) {
       matchingPayment.push(order);
       stageCounts[""] += 1;

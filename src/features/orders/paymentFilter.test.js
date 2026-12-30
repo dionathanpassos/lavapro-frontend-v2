@@ -93,18 +93,18 @@ test("filterOrdersByPayment excludes null/undefined isPaid and counts stages bef
   ];
 
   const unpaidAll = filterOrdersByPayment(orders, "unpaid", "", 0, 2);
-  assert.equal(unpaidAll.totalElements, 5);
-  assert.equal(unpaidAll.totalPages, 3);
+  assert.equal(unpaidAll.totalElements, 3);
+  assert.equal(unpaidAll.totalPages, 2);
   assert.equal(unpaidAll.content.length, 2);
   assert.equal(unpaidAll.unknownTotal, 2);
   assert.equal(unpaidAll.unknownCount, 2);
   assert.deepEqual(unpaidAll.stageCounts, {
-    "": 5,
+    "": 3,
     WAITING: 1,
     IN_PROGRESS: 1,
     READY: 0,
     DELIVERED: 1,
-    CANCELLED: 2,
+    CANCELLED: 0,
   });
 
   const unpaidWaiting = filterOrdersByPayment(
@@ -121,7 +121,7 @@ test("filterOrdersByPayment excludes null/undefined isPaid and counts stages bef
   );
   assert.equal(unpaidWaiting.unknownCount, 1);
   assert.equal(unpaidWaiting.unknownTotal, 2);
-  assert.equal(unpaidWaiting.stageCounts[""], 5);
+  assert.equal(unpaidWaiting.stageCounts[""], 3);
 
   const paid = filterOrdersByPayment(orders, "paid", "", 0, 10);
   assert.deepEqual(

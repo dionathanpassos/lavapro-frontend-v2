@@ -25,6 +25,7 @@ import { Detail } from "./Detail";
 import {
   PAYMENT_FILTER_TOO_LARGE,
   filterOrdersByPayment,
+  orderStageKey,
 } from "./paymentFilter";
 const initial = {
   number: 0,
@@ -208,6 +209,16 @@ function OpenOrder({ ops, close, mutation, created }) {
   );
 }
 function PaymentStatus({ o }) {
+  if (orderStageKey(o) === "CANCELLED" && !o.isPaid) {
+    return (
+      <span
+        aria-label="Sem cobrança"
+        className="inline-block px-2.5 py-0.5 text-sm font-bold text-support"
+      >
+        —
+      </span>
+    );
+  }
   const [label, tone] =
     o.isPaid == null
       ? ["Não informado", "bg-canvas text-support"]
